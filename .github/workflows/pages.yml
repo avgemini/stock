@@ -21,17 +21,16 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
+      - name: Checkout (SHA-256 compatible)
+        run: |
+          rm -rf site_src
+          git clone --depth 1 --branch main "https://github.com/${{ github.repository }}.git" site_src
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: 'site_src'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
