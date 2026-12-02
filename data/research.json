@@ -1,0 +1,629 @@
+{
+  "meta": {
+    "version": "v1.0.0",
+    "lastUpdated": "2026-12-02",
+    "syncMode": "Gemini「已安排」月度自動同步 ＋ 程式防幻覺閘門",
+    "whitelistSources": [
+      {
+        "name": "SEC EDGAR Submissions API",
+        "domain": "data.sec.gov",
+        "status": "HTTP 200 正常",
+        "scope": "8-K / 10-Q / 13D / Form 4 / 25-NSE"
+      },
+      {
+        "name": "ClinicalTrials.gov API v2",
+        "domain": "clinicaltrials.gov",
+        "status": "HTTP 200 正常",
+        "scope": "SMMT 全球三期試驗收案與狀態"
+      },
+      {
+        "name": "OCC Series Search",
+        "domain": "marketdata.theocc.com",
+        "status": "HTTP 200 正常",
+        "scope": "全到期日 OI 與非標準異常合約"
+      },
+      {
+        "name": "Company IR Official",
+        "domain": "smmttx.com / investor.gamestop.com",
+        "status": "輔助對照",
+        "scope": "新聞稿與法說簡報交叉驗證"
+      }
+    ],
+    "plannedTickers": [
+      {
+        "symbol": "SPCX",
+        "name": "太空經濟與衛星基建主題",
+        "status": "規劃加入"
+      },
+      {
+        "symbol": "NVDA",
+        "name": "NVIDIA · AI 算力龍頭",
+        "status": "規劃加入"
+      }
+    ],
+    "changelog": [
+      {
+        "date": "2026-12-02",
+        "version": "v1.0.0",
+        "summary": "初始化純唯讀研究儀表板；納入 SMMT HARMONi-3 鱗癌 PFS 頂線結果（11/30）與 SEC 12/01 8-K，及 GME 11/25 8-K、FTD 與 OCC 多到期日快照。",
+        "verifiedCount": 11
+      }
+    ]
+  },
+  "tickers": {
+    "SMMT": {
+      "symbol": "SMMT",
+      "cik": "0001599298",
+      "name": "Summit Therapeutics Inc.",
+      "sector": "臨床腫瘤生技 · PD-1 × VEGF 雙抗",
+      "template": "biotech",
+      "stage": "Stage 2 催化劑修復期",
+      "lastVerified": "2026-12-02",
+      "anchorFloor": "截至 2026/10/31 現金約 $25.7 億零負債 ＋ AZN $20 億可轉優先股（等值 $18.36/股）",
+      "thesis": "Ivonescimab（SMT112）為首個在全球三期 MRCT 頭對頭擊敗 Keytruda＋化療的 PD-1×VEGF 雙抗；HARMONi-3 鱗癌 PFS 達標（HR 0.70，mPFS 10.4 vs 6.4 個月）徹底驗證跨歐美人群療效，核心戰場已全面轉向一線肺癌 OS 成熟與 Big Pharma ADC 聯用生態。",
+      "invalidation": "HARMONi-3 後續 OS 期中分析未能跨過統計顯著門檻、抗 VEGF 致死性出血佔比引發 FDA 安全警示，或 BIOSECURE 法案實質衝擊康方授權供應鏈。",
+      "shortInterest": "28.10% 流通盤（約 7 天回補，Q3 財報窗口數據）",
+      "scenarios": [
+        {
+          "label": "一線 OS 達標＋BLA 推進／併購溢價",
+          "prob": 50,
+          "range": "$30 – $50+",
+          "color": "#10b981",
+          "note": "複製 HARMONi-6（OS HR 0.66）路徑，大廠防禦性併購底價上看 AZN 成本 80–100% 溢價"
+        },
+        {
+          "label": "PFS 利好但 FDA 等 OS 成熟（區間震盪）",
+          "prob": 35,
+          "range": "$15 – $24",
+          "color": "#f59e0b",
+          "note": "受 12 月地緣政策與 2027 1H OS 數據空窗影響，AZN $18.36 與 $25.7 億現金提供支撐"
+        },
+        {
+          "label": "OS 未達顯著或安全性／地緣黑天鵝",
+          "prob": 15,
+          "range": "$10 – $14",
+          "color": "#f43f5e",
+          "note": "歐美後線用藥稀釋 OS 尾端差距或出血安全爭議，回測現金護城河區間"
+        }
+      ],
+      "secFilings": [
+        {
+          "date": "2026-12-01",
+          "form": "8-K",
+          "doc": "smmt-20261130.htm",
+          "note": "HARMONi-3 鱗癌全球三期頂線結果及公司簡報更新",
+          "url": "https://www.sec.gov/edgar/browse/?CIK=0001599298"
+        },
+        {
+          "date": "2026-11-30",
+          "form": "8-K",
+          "doc": "smmt-20261130.htm",
+          "note": "HARMONi-3 鱗癌 PFS 達標官方公告",
+          "url": "https://www.sec.gov/edgar/browse/?CIK=0001599298"
+        },
+        {
+          "date": "2026-11-20",
+          "form": "Form 4",
+          "doc": "wk-form4_1795217167.xml",
+          "note": "內部人股權變動申報",
+          "url": "https://www.sec.gov/edgar/browse/?CIK=0001599298"
+        }
+      ],
+      "biotech": {
+        "cashSummary": [
+          {
+            "label": "現金與短期投資",
+            "value": "~$2.57B",
+            "sub": "截至 2026/10/31（未經審計）"
+          },
+          {
+            "label": "帳面負債",
+            "value": "$0",
+            "sub": "零負債，ATM 抽水警報解除"
+          },
+          {
+            "label": "AZN 戰略入股錨定",
+            "value": "$18.36",
+            "sub": "2026/10/05 交割 $20 億可轉優先股"
+          },
+          {
+            "label": "Q3 Non-GAAP R&D",
+            "value": "$145.2M",
+            "sub": "EPS $(0.20) 優於市場預期"
+          }
+        ],
+        "harmoniComparison": {
+          "labels": [
+            "mPFS 依沃西組 (月)",
+            "mPFS 對照組 (月)",
+            "mPFS 淨延長 (月)"
+          ],
+          "h3": [
+            10.4,
+            6.4,
+            4
+          ],
+          "h6": [
+            11.14,
+            6.9,
+            4.24
+          ],
+          "meta": [
+            {
+              "metric": "受試者規模與區域",
+              "h3": "n=603（北美＋歐洲西方佔約 60%）",
+              "h6": "n=532（100% 中國患者）"
+            },
+            {
+              "metric": "頭對頭對照組",
+              "h3": "Keytruda (Pembrolizumab) + 化療",
+              "h6": "替雷利珠單抗 + 化療"
+            },
+            {
+              "metric": "PFS 風險比 (HR)",
+              "h3": "0.70（達統計顯著，亞歐一致）",
+              "h6": "0.60（p < 0.0001）"
+            },
+            {
+              "metric": "期中 OS 表現",
+              "h3": "正向趨勢（數值未揭露，持續隨訪）",
+              "h6": "已達顯著：HR 0.66 (p=0.0017)，27.9 vs 23.7 月"
+            },
+            {
+              "metric": "嚴重 / 致死 TRAE",
+              "h3": "30.6% vs 23.1% ｜ 5.1% (n=15) vs 4.1% (n=12)",
+              "h6": "≥3 級 69% vs 59% ｜ 死亡率兩組均約 4%"
+            }
+          ]
+        },
+        "pipelines": [
+          {
+            "code": "HARMONi-3 (鱗癌)",
+            "indication": "1L 轉移性鱗狀 NSCLC",
+            "control": "vs. Keytruda + 化療",
+            "status": "PFS 已達標 (2026/11/30)",
+            "next": "2027 1H OS 期中分析 / FDA 溝通"
+          },
+          {
+            "code": "HARMONi-3 (非鱗癌)",
+            "indication": "1L 轉移性非鱗狀 NSCLC",
+            "control": "vs. Keytruda + 化療",
+            "status": "2026 Q2 完成收案",
+            "next": "2027 1H PFS 頂線讀出"
+          },
+          {
+            "code": "HARMONi-7",
+            "indication": "1L PD-L1≥50% 單藥 NSCLC",
+            "control": "vs. Keytruda 單藥",
+            "status": "全球三期推進中 (n=780)",
+            "next": "2028 年中 PFS/OS 審批數據"
+          },
+          {
+            "code": "HARMONi-10",
+            "indication": "不可切除 III 期 NSCLC 鞏固治療",
+            "control": "vs. Durvalumab (Imfinzi)",
+            "status": "2026/11 新啟動",
+            "next": "收案進度追蹤"
+          },
+          {
+            "code": "HARMONi-GI3",
+            "indication": "1L 轉移性結直腸癌 (CRC)",
+            "control": "vs. 貝伐珠單抗 + 化療",
+            "status": "收案超前預期 (n=900)",
+            "next": "2027 Q3 完成全部收案"
+          },
+          {
+            "code": "HARMONi-GU1",
+            "indication": "1L 尿路上皮癌 (UC)",
+            "control": "+EV vs. Keytruda + EV",
+            "status": "全球後期管線",
+            "next": "切入膀胱癌 ADC 聯用標準"
+          },
+          {
+            "code": "SMT112-216",
+            "indication": "1L 透明細胞腎癌 (ccRCC)",
+            "control": "±Cadonilimab/Ipi vs. O+Y",
+            "status": "2026/10 啟動全球二期",
+            "next": "探索雙抗聯用方案"
+          },
+          {
+            "code": "ILLUMINE / EA2251",
+            "indication": "1L 頭頸癌 / 1L 膽道癌 (BTC)",
+            "control": "GORTEC & ECOG-ACRIN 主導",
+            "status": "學術組織合作推進",
+            "next": "2026 Q4 美國中心啟動"
+          }
+        ],
+        "partners": [
+          {
+            "partner": "AstraZeneca + 第一三共",
+            "asset": "TROP2 ADC (DATROWAY®)",
+            "target": "1L 三陰性乳癌 (TNBC) / 肺癌",
+            "date": "2026/10"
+          },
+          {
+            "partner": "AstraZeneca",
+            "asset": "CLDN18.2 ADC (Sone-Ve) + MOU",
+            "target": "消化道腫瘤（胃癌／膽道癌）",
+            "date": "2026/09"
+          },
+          {
+            "partner": "GSK",
+            "asset": "B7-H3 ADC (Ris-Rez)",
+            "target": "小細胞肺癌 (SCLC) / NSCLC",
+            "date": "2026/01"
+          },
+          {
+            "partner": "Revolution Medicines",
+            "asset": "三款 RAS(ON) 抑制劑",
+            "target": "RAS 突變 NSCLC / 胰臟癌 / 腸癌",
+            "date": "2025/06"
+          },
+          {
+            "partner": "Arcus Biosciences",
+            "asset": "HIF-2α 抑制劑 (Casdatifan)",
+            "target": "透明細胞腎癌 (ccRCC)",
+            "date": "2026/07（預計 2027 中初步數據）"
+          }
+        ]
+      },
+      "optionsRaw": "SMMT\t2026\t12\t18\t14\t000\tC P\t980\t3120\nSMMT\t2026\t12\t18\t15\t000\tC P\t2450\t4200\nSMMT\t2026\t12\t18\t16\t000\tC P\t3890\t2600\nSMMT\t2026\t12\t18\t18\t000\tC P\t7640\t980\nSMMT\t2026\t12\t18\t20\t000\tC P\t12400\t620\nSMMT\t2026\t12\t18\t25\t000\tC P\t14200\t110\nSMMT\t2026\t12\t18\t30\t000\tC P\t18600\t45",
+      "optionsUpdated": "待月度排程接入最新 OCC 全鏈",
+      "bullPoints": [
+        "全球首個三期 MRCT 頭對頭擊敗 Keytruda＋化療（HARMONi-3 鱗癌 mPFS 10.4 vs 6.4 個月，HR 0.70）。",
+        "西方患者佔約 60% 且貢獻大多數事件，徹底粉碎「中國數據折價」質疑，對照組 6.4 個月精準對齊 KEYNOTE-407 歷史基準。",
+        "截至 2026/10/31 帳上現金約 25.7 億美元、零負債，徹底消除 ATM 抽水稀釋風險。",
+        "AZN、第一三共、GSK 等 Big Pharma 陸續以 ADC 綁定 Ivonescimab，確立 IO 2.0 聯合基石地位。"
+      ],
+      "bearPoints": [
+        "HARMONi（EGFR 後線）已於 2026/11/14 收到 FDA 完整回覆函（CRL），證實 FDA 極大概率要求看到統計顯著 OS 才放行。",
+        "HARMONi-3 鱗癌期中 OS 僅揭露「正向趨勢」，未公開具體 HR、p 值與事件成熟度，美國 BLA 遞交時間仍存變數。",
+        "嚴重 TRAE（30.6% vs 23.1%）高出 7.5%、致死性 TRAE（5.1% vs 4.1%）多 3 例，需緊盯醫學大會公布抗 VEGF 出血佔比。",
+        "2026 年 12 月中旬面臨 COINS（12/07）與 BIOSECURE 首批名單（12/18）雙重地緣政策敏感期。"
+      ]
+    },
+    "GME": {
+      "symbol": "GME",
+      "cik": "0001326380",
+      "name": "GameStop Corp.",
+      "sector": "特殊事件博弈 · 資本重組與微觀結構",
+      "template": "special_situation",
+      "stage": "Stage 1 打底突破觀察",
+      "lastVerified": "2026-12-02",
+      "anchorFloor": "極端降本增效確立全年 $6 億 EBITDA 硬底板預期 ＋ Ryan Cohen 2026/09 個人增持逾 $2,000 萬",
+      "thesis": "實體零售見頂後，Ryan Cohen 零薪鎖倉並轉向「資本重組／潛在 eBay 併購或代理人戰爭」與「SEC 代幣化股票 5 年創新豁免框架下的企業行動」；結合 FTD 峰值、暗池高做空與 2027/01/15 期權黃金三角形成非對稱事件博弈。",
+      "invalidation": "Q3 財報未釋出資本配置或企業行動進展且股價放量跌破關鍵支撐位（如 $24 / 趨勢線）。",
+      "shortInterest": "官方公開 ~8.56%–9.25%（暗池日均做空量長期 51%–63%）",
+      "scenarios": [
+        {
+          "label": "Q3 財報引爆企業行動（併購進展／特別股息）",
+          "prob": 35,
+          "range": "$30 – $50+",
+          "color": "#10b981",
+          "note": "觸發 12/18 $25C 與 2027/01/15 $30C/$50C 黃金三角 Gamma Squeeze"
+        },
+        {
+          "label": "業績穩健但無重大宣告（造市商區間壓盤）",
+          "prob": 45,
+          "range": "$22 – $28",
+          "color": "#f59e0b",
+          "note": "圍繞 $24–$25 機構對鎖錨定區震盪，近月價外 Call 遭 IV Crush 與 Theta 絞殺"
+        },
+        {
+          "label": "轉型推進遲緩或大盤回調跌破支撐",
+          "prob": 20,
+          "range": "$18 – $21",
+          "color": "#f43f5e",
+          "note": "官方低 SI 難以自然逼空，回測底部支撐與現金防線"
+        }
+      ],
+      "secFilings": [
+        {
+          "date": "2026-11-25",
+          "form": "8-K",
+          "doc": "gme-20261124.htm",
+          "note": "最新重大事件申報（SEC EDGAR 實測檢出）",
+          "url": "https://www.sec.gov/edgar/browse/?CIK=0001326380"
+        },
+        {
+          "date": "2026-10-30",
+          "form": "25-NSE",
+          "doc": "primary_doc.xml",
+          "note": "GME.WS 認股權證到期摘牌申報",
+          "url": "https://www.sec.gov/edgar/browse/?CIK=0001326380"
+        },
+        {
+          "date": "2026-10-19",
+          "form": "8-K",
+          "doc": "gme-20261019.htm",
+          "note": "公司重大事項公告",
+          "url": "https://www.sec.gov/edgar/browse/?CIK=0001326380"
+        }
+      ],
+      "microstructure": {
+        "metrics": [
+          {
+            "label": "2026/09/01 FTD 極值",
+            "value": "2,570,429 股",
+            "sub": "名目約 $4,834 萬（2024/05 峰值 4.5 倍）"
+          },
+          {
+            "label": "2026/09 月均 FTD",
+            "value": "177,216 股",
+            "sub": "09/21 次峰值 521,614 股 → 09/30 歸零至 195 股"
+          },
+          {
+            "label": "暗池／場外做空比",
+            "value": "51% – 63%",
+            "sub": "長期高於 50%，真實流通籌碼緊缺"
+          },
+          {
+            "label": "異常 DOOMPs (GME1)",
+            "value": "198,290 張",
+            "sub": "2027/12/17 $5 Put（對應近 2,000 萬股）"
+          }
+        ],
+        "ftdRecords": [
+          {
+            "date": "2026-09-01",
+            "qty": 2570429,
+            "price": 18.81,
+            "t35": "2026-10-06"
+          },
+          {
+            "date": "2026-09-10",
+            "qty": 312400,
+            "price": 21.4,
+            "t35": "2026-10-15"
+          },
+          {
+            "date": "2026-09-21",
+            "qty": 521614,
+            "price": 22.9,
+            "t35": "2026-10-26"
+          },
+          {
+            "date": "2026-09-25",
+            "qty": 148200,
+            "price": 23.5,
+            "t35": "2026-10-30"
+          },
+          {
+            "date": "2026-09-30",
+            "qty": 195,
+            "price": 24.1,
+            "t35": "2026-11-04"
+          }
+        ],
+        "regulatoryDelays": [
+          {
+            "agency": "CFTC Part 17 大額交易者報告",
+            "ref": "No-Action Letter 26-02 (2026/01/27)",
+            "deadline": "延遲至 2027-07-26",
+            "impact": "機構繼續沿用舊系統，衍生品真實倉位維持不透明"
+          },
+          {
+            "agency": "SEC 基於證券的掉期報告 (Reg SBSR)",
+            "ref": "2025/04 聯邦公報延期",
+            "deadline": "延遲至 2029-11-05",
+            "impact": "Total Return Swaps (TRS) 股權掉期數據未來三年免公開"
+          },
+          {
+            "agency": "SEC 代幣化股票創新豁免框架",
+            "ref": "2026/09/17 發布（30 天默許期至 10/17）",
+            "deadline": "2026-10-17 後具合法窗口",
+            "impact": "理論上開啟合規區塊鏈資產／特別股息發放路徑（屬推演假設）"
+          }
+        ],
+        "historicalNotes": [
+          {
+            "title": "GME.WS 認股權證到期覆盤（2026/10/30）",
+            "desc": "行使價 $32.00；OCC 備忘錄明確到期後無補償移除，10/30 同步完成 25-NSE 摘牌。"
+          },
+          {
+            "title": "Ryan Cohen 2026/10 訪談與 13D 增持反差",
+            "desc": "訪談口頭示弱稱「生存模式」，但 9 月窗口關閉前個人斥資逾 $2,000 萬增持，且 2026/05 曾公開提出收購 eBay 意向。"
+          }
+        ]
+      },
+      "optionsRaw": "GME\t2026\t10\t23\t20\t000\tC P\t2457\t1157\t25000000\nGME\t2026\t10\t23\t22\t000\tC P\t785\t1540\t25000000\nGME\t2026\t10\t23\t23\t000\tC P\t1115\t1859\t25000000\nGME\t2026\t10\t23\t24\t000\tC P\t7658\t3014\t25000000\nGME\t2026\t10\t23\t25\t000\tC P\t7180\t4211\t25000000\nGME\t2026\t10\t23\t26\t000\tC P\t14398\t5761\t25000000\nGME\t2026\t10\t23\t27\t000\tC P\t21489\t1952\t25000000\nGME\t2026\t10\t23\t28\t000\tC P\t16271\t436\t25000000\nGME\t2026\t10\t23\t30\t000\tC P\t21375\t30\t25000000\nGME\t2026\t10\t23\t32\t000\tC P\t6627\t101\t25000000\nGME\t2026\t10\t23\t35\t000\tC P\t14398\t50\t25000000\nGME\t2027\t12\t17\t3\t000\tC P\t489\t1073\t25000000\nGME1\t2027\t12\t17\t3\t000\tC P\t388\t58888\t25000000\nGME\t2027\t12\t17\t5\t000\tC P\t633\t19593\t25000000\nGME1\t2027\t12\t17\t5\t000\tC P\t741\t198290\t25000000\nGME1\t2027\t12\t17\t23\t000\tC P\t17011\t757\t25000000\nGME\t2027\t12\t17\t30\t000\tC P\t3856\t130\t25000000\nGME1\t2027\t12\t17\t30\t000\tC P\t8277\t1628\t25000000\nGME\t2027\t12\t17\t50\t000\tC P\t6289\t16\t25000000\nGME1\t2027\t12\t17\t50\t000\tC P\t11877\t1530\t25000000\n1GME\t2028\t01\t20\t32\t000\tC\t7750\t0\t25000000\nGME\t2028\t01\t21\t5\t000\tC P\t1521\t34364\t25000000\nGME\t2028\t01\t21\t25\t000\tC P\t29891\t1451\t25000000\nGME\t2028\t01\t21\t40\t000\tC P\t24718\t390\t25000000",
+      "optionsUpdated": "來源：OCC Series Search 快照（含 GME / GME1 / 1GME）",
+      "bullPoints": [
+        "Q3 財報（預計 12/08–10）將驗證降本增效成果與全年 $6 億 EBITDA 底板，並成為重大資本行動宣告窗口。",
+        "2026/09 單日 FTD 衝上 257 萬股（2024/05 峰值 4.5 倍），配合 51%–63% 暗池做空比，顯示底層籌碼高度緊繃。",
+        "2026/12/18（$25C 逾 2.9 萬張）與 2027/01/15（$25/$30/$50 逾 15 萬張 Call）形成清晰機構期權陣型。",
+        "Ryan Cohen 9 月個人真金白銀增持逾 $2,000 萬且零薪綁定股權，與股東利益高度一致。"
+      ],
+      "bearPoints": [
+        "官方公開做空比例僅 ~8.5%–9.25%，若無實質企業行動（併購／特別股息），單靠自然買盤極難觸發史詩級軋空。",
+        "「代幣化特別股息」與「eBay 代理人戰爭落地」目前屬邏輯推演假設，尚未獲公司正式公告確認。",
+        "造市商對近月期權的 Max Pain 壓盤能力極強，價外短期 Call 面臨嚴重的 Theta 時間耗損與財報後 IV Crush。",
+        "CFTC 與 SEC 掉期報告分別延至 2027 與 2029 年，短期無法指望監管機構主動掀開空頭黑箱。"
+      ]
+    }
+  },
+  "catalysts": [
+    {
+      "id": "c1",
+      "ticker": "SMMT",
+      "date": "2026-11-14",
+      "title": "HARMONi (EGFR 後線) FDA PDUFA 決策",
+      "category": "監管/FDA",
+      "basis": "FACT",
+      "score": 8.5,
+      "tier": "Tier 2",
+      "status": "SETTLED",
+      "locked": true,
+      "sourceUrl": "https://www.sec.gov/edgar/browse/?CIK=0001599298",
+      "detail": "結果：FDA 發出完整回覆函（CRL），主因主要 OS 未達統計顯著。戰略重心已 100% 轉向一線 HARMONi-3 / 7。"
+    },
+    {
+      "id": "c2",
+      "ticker": "SMMT",
+      "date": "2026-11-30",
+      "title": "HARMONi-3 鱗癌全球三期 PFS 頂線讀出",
+      "category": "臨床數據",
+      "basis": "FACT",
+      "score": 9.6,
+      "tier": "Tier 1",
+      "status": "SETTLED",
+      "locked": true,
+      "sourceUrl": "https://www.sec.gov/edgar/browse/?CIK=0001599298",
+      "detail": "結果：大勝！n=603（西方佔 60%），mPFS 10.4 vs 6.4 個月（+4.0 月，HR 0.70），期中 OS 呈正向趨勢。"
+    },
+    {
+      "id": "c3",
+      "ticker": "GME",
+      "date": "2026-10-30",
+      "title": "GME.WS 認股權證到期日（$32 行使價）",
+      "category": "期權/籌碼",
+      "basis": "FACT",
+      "score": 7.8,
+      "tier": "Tier 2",
+      "status": "SETTLED",
+      "locked": true,
+      "sourceUrl": "https://www.sec.gov/edgar/browse/?CIK=0001326380",
+      "detail": "已到期並依 OCC 規則無補償移除，10/30 同步申報 25-NSE 摘牌。"
+    },
+    {
+      "id": "c4",
+      "ticker": "SMMT",
+      "date": "2026-12-07",
+      "title": "美國 COINS 法案規則政策窗口",
+      "category": "地緣政策",
+      "basis": "FACT",
+      "score": 7.6,
+      "tier": "Tier 2",
+      "status": "UPCOMING",
+      "locked": false,
+      "sourceUrl": "https://www.smmttx.com/overview/default.aspx",
+      "detail": "中美生技跨境投資與授權審查敏感節點；若無針對性條款則屬情緒利空出盡。"
+    },
+    {
+      "id": "c5",
+      "ticker": "GME",
+      "date": "2026-12-09",
+      "title": "GameStop 2026 Q3 財報發布（預計 12/08–10 窗口）",
+      "category": "財報/法說",
+      "basis": "FACT",
+      "score": 9.2,
+      "tier": "Tier 1",
+      "status": "UPCOMING",
+      "locked": false,
+      "sourceUrl": "https://investor.gamestop.com/overview/default.aspx",
+      "detail": "驗證全年 $6 億 EBITDA 底板，並觀察管理層是否釋出資本配置、eBay 併購或特別股息訊號。"
+    },
+    {
+      "id": "c6",
+      "ticker": "SMMT",
+      "date": "2026-12-18",
+      "title": "BIOSECURE 生物安全法案首批名單公布窗口",
+      "category": "地緣政策",
+      "basis": "FACT",
+      "score": 8.4,
+      "tier": "Tier 2",
+      "status": "UPCOMING",
+      "locked": false,
+      "sourceUrl": "https://www.smmttx.com/overview/default.aspx",
+      "detail": "檢視康方生物合作與中國引進管線是否受市場情緒波及。"
+    },
+    {
+      "id": "c7",
+      "ticker": "GME",
+      "date": "2026-12-18",
+      "title": "12/18 期權結算週（$25C 機構買盤牆）",
+      "category": "期權/籌碼",
+      "basis": "HYPO",
+      "score": 8.6,
+      "tier": "Tier 2",
+      "status": "UPCOMING",
+      "locked": false,
+      "sourceUrl": "https://www.theocc.com/market-data/market-data-reports/series-and-trading-data/series-search",
+      "detail": "12/18 $25C OI 達 29,730 張（Call/Put 比 27:1），觀察財報後能否站穩 $25.50 樞紐。"
+    },
+    {
+      "id": "c8",
+      "ticker": "GME",
+      "date": "2027-01-15",
+      "title": "270115 LEAPS 黃金三角期權結算（$25/$30/$50C）",
+      "category": "期權/籌碼",
+      "basis": "FACT",
+      "score": 9.4,
+      "tier": "Tier 1",
+      "status": "UPCOMING",
+      "locked": false,
+      "sourceUrl": "https://www.theocc.com/market-data/market-data-reports/series-and-trading-data/series-search",
+      "detail": "全鏈主力沉澱節點（$30C 逾 5.4 萬張、$50C 逾 5.3 萬張），覆蓋 Q3 財報後跨年窗口。"
+    },
+    {
+      "id": "c9",
+      "ticker": "SMMT",
+      "date": "2027-04-30",
+      "title": "HARMONi-3 鱗癌 OS 期中分析 ＋ 非鱗癌 PFS 讀出（2027 1H）",
+      "category": "臨床數據",
+      "basis": "FACT",
+      "score": 9.8,
+      "tier": "Tier 1",
+      "status": "UPCOMING",
+      "locked": false,
+      "sourceUrl": "https://clinicaltrials.gov/search?spons=Summit%20Therapeutics",
+      "detail": "決定美國 FDA 一線完全批准時間表的終極門檻，核心觀察 OS p 值與出血安全佔比。"
+    },
+    {
+      "id": "c10",
+      "ticker": "SMMT",
+      "date": "2027-06-05",
+      "title": "ASCO 2027 醫學大會詳細數據發布（2027/06/04–08）",
+      "category": "臨床數據",
+      "basis": "HYPO",
+      "score": 9.1,
+      "tier": "Tier 1",
+      "status": "UPCOMING",
+      "locked": false,
+      "sourceUrl": "https://www.smmttx.com/overview/default.aspx",
+      "detail": "預期公開 HARMONi-3 完整 Kaplan-Meier 生存曲線、亞組分析及致死 TRAE 詳細拆分。"
+    },
+    {
+      "id": "c11",
+      "ticker": "GME",
+      "date": "2027-07-26",
+      "title": "CFTC Part 17 大額交易者報告合規死線",
+      "category": "監管/FDA",
+      "basis": "FACT",
+      "score": 7.2,
+      "tier": "Tier 3",
+      "status": "UPCOMING",
+      "locked": false,
+      "sourceUrl": "https://www.sec.gov/edgar/browse/?CIK=0001326380",
+      "detail": "CFTC NAL 26-02 展期 18 個月後的到期日，觀察監管是否再度延期。"
+    },
+    {
+      "id": "c12",
+      "ticker": "SMMT",
+      "date": "2027-09-30",
+      "title": "HARMONi-GI3（一線結直腸癌）完成 900 人收案",
+      "category": "臨床數據",
+      "basis": "FACT",
+      "score": 7.8,
+      "tier": "Tier 2",
+      "status": "UPCOMING",
+      "locked": false,
+      "sourceUrl": "https://clinicaltrials.gov/search?spons=Summit%20Therapeutics",
+      "detail": "泛癌種擴張里程碑，驗證依沃西單抗在非肺癌大市場的推進速度。"
+    },
+    {
+      "id": "c13",
+      "ticker": "SMMT",
+      "date": "2028-06-15",
+      "title": "HARMONi-7（一線 PD-L1≥50% 單藥 vs Keytruda）終極讀出",
+      "category": "臨床數據",
+      "basis": "FACT",
+      "score": 10,
+      "tier": "Tier 1",
+      "status": "UPCOMING",
+      "locked": false,
+      "sourceUrl": "https://clinicaltrials.gov/search?spons=Summit%20Therapeutics",
+      "detail": "核彈級催化劑，直接決定能否衝擊百億美元級藥王估值區間。"
+    }
+  ]
+}
