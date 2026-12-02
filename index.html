@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALPHA DESK · 唯讀投資研究與催化劑儀表板</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'PingFang TC', 'Microsoft JhengHei', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          },
+          colors: {
+            term: {
+              bg: '#090c12',
+              panel: '#111620',
+              panel2: '#161d2b',
+              border: '#1f293a',
+              borderHi: '#2f3e57',
+              text: '#e6edf6',
+              muted: '#8899b3'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      background-color: #090c12;
+      color: #e6edf6;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .terminal-grid {
+      background-image: radial-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090c12; }
+    ::-webkit-scrollbar-thumb { background: #263348; border-radius: 3px; }
+    .panel { background: #111620; border: 1px solid #1f293a; border-radius: 10px; }
+    .panel-subtle { background: #151c29; border: 1px solid #1f293a; border-radius: 8px; }
+    .badge-fact { background: rgba(14, 165, 233, 0.14); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-hypo { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.35); }
+    .badge-tier1 { background: rgba(244, 63, 94, 0.16); color: #fb7185; border: 1px solid rgba(251, 113, 133, 0.4); }
+    .badge-tier2 { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.35); }
+    .badge-tier3 { background: rgba(100, 116, 139, 0.2); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+  </style>
+</head>
+<body class="min-h-screen terminal-grid antialiased selection:bg-sky-500/30 selection:text-sky-100">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-term-border bg-[#090c12]/95 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-500/40 flex items-center justify-center shrink-0">
+          <i data-lucide="radar" class="w-4 h-4 text-sky-400"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-mono font-bold tracking-wider text-sm sm:text-base text-slate-100 truncate">ALPHA DESK</span>
+            <span class="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/35">READ-ONLY · v1.0</span>
+          </div>
+          <p class="text-[11px] text-term-muted hidden md:block">股票分析與官方研究資料統整儀表板 · 每月自動查核同步</p>
+        </div>
+      </div>
+
+      <!-- Primary Nav -->
+      <nav class="hidden md:flex items-center gap-1 bg-term-panel p-1 rounded-lg border border-term-border" aria-label="主導覽">
+        <button type="button" data-nav="overview" class="nav-btn px-3 py-1.5 rounded-md text-xs font-medium transition flex items-center gap-1.5">
+          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>總覽雷達
+        </button>
+        <button type="button" data-nav="ticker" class="nav-btn px-3 py-1.5 rounded-md text-xs font-medium transition flex items-center gap-1.5">
+          <i data-lucide="microscope" class="w-3.5 h-3.5"></i>個股深度研究
+        </button>
+        <button type="button" data-nav="audit" class="nav-btn px-3 py-1.5 rounded-md text-xs font-medium transition flex items-center gap-1.5">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>更新與來源日誌
+        </button>
+      </nav>
+
+      <!-- Sync Freshness Badge + Mobile Menu -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-term-panel border border-term-border text-[11px] font-mono text-term-muted tabular">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span id="headerLastSync">驗證日 2026-12-02</span>
+        </div>
+        <button type="button" id="mobileMenuBtn" class="md:hidden p-2 rounded-md bg-term-panel border border-term-border text-slate-300" aria-label="展開選單">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav -->
+    <div id="mobileNav" class="hidden md:hidden border-t border-term-border bg-term-panel px-3 py-2 grid grid-cols-3 gap-1.5">
+      <button type="button" data-nav="overview" class="nav-btn px-2.5 py-2 rounded-md text-xs font-medium flex items-center justify-center gap-1.5">
+        <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>總覽
+      </button>
+      <button type="button" data-nav="ticker" class="nav-btn px-2.5 py-2 rounded-md text-xs font-medium flex items-center justify-center gap-1.5">
+        <i data-lucide="microscope" class="w-3.5 h-3.5"></i>個股
+      </button>
+      <button type="button" data-nav="audit" class="nav-btn px-2.5 py-2 rounded-md text-xs font-medium flex items-center justify-center gap-1.5">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>日誌
+      </button>
+    </div>
+
+    <!-- Watchlist Strip (Strictly Read-Only) -->
+    <div class="border-t border-term-border/80 bg-[#0d121b]">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 py-1.5 flex items-center gap-2 overflow-x-auto">
+        <span class="text-[10px] font-mono uppercase tracking-wider text-term-muted shrink-0">RESEARCH COVERAGE</span>
+        <div id="tickerStrip" class="flex items-center gap-1.5"></div>
+        <div class="h-4 w-px bg-term-border mx-1 shrink-0"></div>
+        <div id="plannedStrip" class="flex items-center gap-1.5"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-5 pb-16">
+    <!-- VIEW 1: OVERVIEW -->
+    <section id="view-overview" class="space-y-5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="overviewKpis"></div>
+
+      <!-- Overlap Risk Alert -->
+      <div class="panel p-4 border-amber-500/35 bg-gradient-to-r from-amber-500/10 via-[#111620] to-[#111620]">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-500/40 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400"></i>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-sm font-semibold text-amber-300">2026 年 12 月中旬雙標的波動重疊窗口</h2>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded badge-hypo">重點跟進</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                12/07（SMMT COINS 法案規則）→ 12/08–10（GME 預計 Q3 財報窗口）→ 12/18（SMMT BIOSECURE 首批名單 ＋ GME 12/18 $25C 機構期權結算週）密集重疊。
+              </p>
+            </div>
+          </div>
+          <button type="button" id="jumpDecFilterBtn" class="shrink-0 px-3 py-1.5 rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-medium transition">
+            只看 12 月事件
+          </button>
+        </div>
+      </div>
+
+      <!-- Covered Ticker Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4" id="overviewTickerCards"></div>
+
+      <!-- Cross-Ticker Catalyst Radar (Read-Only Filters) -->
+      <div class="panel p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold text-slate-100 flex items-center gap-2">
+              <i data-lucide="calendar-clock" class="w-4 h-4 text-sky-400"></i>
+              跨標的催化劑時間軸
+            </h2>
+            <p class="text-xs text-term-muted mt-0.5">嚴格區分「官方確認事實」與「推演假設」，由月度自動同步腳本更新狀態。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="radarTickerFilter" class="bg-term-panel2 border border-term-border rounded-md px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-sky-500"></select>
+            <select id="radarStatusFilter" class="bg-term-panel2 border border-term-border rounded-md px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-sky-500">
+              <option value="UPCOMING">即將發生</option>
+              <option value="ALL">全部狀態</option>
+              <option value="SETTLED">已落地覆盤</option>
+            </select>
+            <select id="radarBasisFilter" class="bg-term-panel2 border border-term-border rounded-md px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-sky-500">
+              <option value="ALL">事實 ＋ 推演</option>
+              <option value="FACT">僅官方事實</option>
+              <option value="HYPO">僅推演假設</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-term-border text-[11px] font-mono uppercase text-term-muted">
+                <th class="py-2.5 pr-3">日期 / 倒數</th>
+                <th class="py-2.5 px-2">標的</th>
+                <th class="py-2.5 px-2">催化劑事件與觀察重點</th>
+                <th class="py-2.5 px-2">評分 / 等級</th>
+                <th class="py-2.5 px-2">屬性</th>
+                <th class="py-2.5 pl-2 text-right">狀態</th>
+              </tr>
+            </thead>
+            <tbody id="radarTableBody" class="divide-y divide-term-border/60"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: TICKER DEEP-DIVE -->
+    <section id="view-ticker" class="hidden space-y-5">
+      <div class="panel p-4 sm:p-5" id="tickerAnchorHeader"></div>
+
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-term-border">
+        <button type="button" data-subtab="catalysts" class="subtab-btn shrink-0 px-3.5 py-2 rounded-t-md text-xs font-medium transition flex items-center gap-1.5">
+          <i data-lucide="flame" class="w-3.5 h-3.5"></i>催化劑與情景矩陣
+        </button>
+        <button type="button" data-subtab="sector" class="subtab-btn shrink-0 px-3.5 py-2 rounded-t-md text-xs font-medium transition flex items-center gap-1.5">
+          <i data-lucide="layers" class="w-3.5 h-3.5"></i><span id="sectorTabLabel">行業專屬模組</span>
+        </button>
+        <button type="button" data-subtab="options" class="subtab-btn shrink-0 px-3.5 py-2 rounded-t-md text-xs font-medium transition flex items-center gap-1.5">
+          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>OCC 期權鏈快照
+        </button>
+        <button type="button" data-subtab="filings" class="subtab-btn shrink-0 px-3.5 py-2 rounded-t-md text-xs font-medium transition flex items-center gap-1.5">
+          <i data-lucide="file-check-2" class="w-3.5 h-3.5"></i>多空對照與官方申報
+        </button>
+      </div>
+
+      <div id="tickerSubtabContent" class="space-y-5"></div>
+    </section>
+
+    <!-- VIEW 3: AUDIT & SYNC LOG -->
+    <section id="view-audit" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4" id="auditSummaryGrid"></div>
+      <div class="panel p-5 space-y-3">
+        <h2 class="text-sm font-semibold text-slate-100 flex items-center gap-2">
+          <i data-lucide="history" class="w-4 h-4 text-sky-400"></i>
+          月度自動同步與版本變更日誌
+        </h2>
+        <div id="auditLogList" class="space-y-2.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Embedded fallback dataset (used in local preview; GitHub Pages automatically loads ./data/research.json)
+    const FALLBACK_DATA = {
+      meta: {
+        version: 'v1.0.0',
+        lastUpdated: '2026-12-02',
+        syncMode: 'Gemini「已安排」月度自動同步 ＋ 程式防幻覺閘門',
+        whitelistSources: [
+          { name: 'SEC EDGAR Submissions API', domain: 'data.sec.gov', status: 'HTTP 200 正常', scope: '8-K / 10-Q / 13D / Form 4 / 25-NSE' },
+          { name: 'ClinicalTrials.gov API v2', domain: 'clinicaltrials.gov', status: 'HTTP 200 正常', scope: 'SMMT 全球三期試驗收案與狀態' },
+          { name: 'OCC Series Search', domain: 'marketdata.theocc.com', status: 'HTTP 200 正常', scope: '全到期日 OI 與非標準異常合約' },
+          { name: 'Company IR Official', domain: 'smmttx.com / investor.gamestop.com', status: '輔助對照', scope: '新聞稿與法說簡報交叉驗證' }
+        ],
+        plannedTickers: [
+          { symbol: 'SPCX', name: '太空經濟與衛星基建主題', status: '規劃加入' },
+          { symbol: 'NVDA', name: 'NVIDIA · AI 算力龍頭', status: '規劃加入' }
+        ],
+        changelog: [
+          { date: '2026-12-02', version: 'v1.0.0', summary: '初始化純唯讀研究儀表板；納入 SMMT HARMONi-3 鱗癌 PFS 頂線結果（11/30）與 SEC 12/01 8-K，及 GME 11/25 8-K、FTD 與 OCC 多到期日快照。', verifiedCount: 11 }
+        ]
+      },
+      tickers: {
+        SMMT: {
+          symbol: 'SMMT',
+          cik: '0001599298',
+          name: 'Summit Therapeutics Inc.',
+          sector: '臨床腫瘤生技 · PD-1 × VEGF 雙抗',
+          template: 'biotech',
+          stage: 'Stage 2 催化劑修復期',
+          lastVerified: '2026-12-02',
+          anchorFloor: '截至 2026/10/31 現金約 $25.7 億零負債 ＋ AZN $20 億可轉優先股（等值 $18.36/股）',
+          thesis: 'Ivonescimab（SMT112）為首個在全球三期 MRCT 頭對頭擊敗 Keytruda＋化療的 PD-1×VEGF 雙抗；HARMONi-3 鱗癌 PFS 達標（HR 0.70，mPFS 10.4 vs 6.4 個月）徹底驗證跨歐美人群療效，核心戰場已全面轉向一線肺癌 OS 成熟與 Big Pharma ADC 聯用生態。',
+          invalidation: 'HARMONi-3 後續 OS 期中分析未能跨過統計顯著門檻、抗 VEGF 致死性出血佔比引發 FDA 安全警示，或 BIOSECURE 法案實質衝擊康方授權供應鏈。',
+          shortInterest: '28.10% 流通盤（約 7 天回補，Q3 財報窗口數據）',
+          scenarios: [
+            { label: '一線 OS 達標＋BLA 推進／併購溢價', prob: 50, range: '$30 – $50+', color: '#10b981', note: '複製 HARMONi-6（OS HR 0.66）路徑，大廠防禦性併購底價上看 AZN 成本 80–100% 溢價' },
+            { label: 'PFS 利好但 FDA 等 OS 成熟（區間震盪）', prob: 35, range: '$15 – $24', color: '#f59e0b', note: '受 12 月地緣政策與 2027 1H OS 數據空窗影響，AZN $18.36 與 $25.7 億現金提供支撐' },
+            { label: 'OS 未達顯著或安全性／地緣黑天鵝', prob: 15, range: '$10 – $14', color: '#f43f5e', note: '歐美後線用藥稀釋 OS 尾端差距或出血安全爭議，回測現金護城河區間' }
+          ],
+          secFilings: [
+            { date: '2026-12-01', form: '8-K', doc: 'smmt-20261130.htm', note: 'HARMONi-3 鱗癌全球三期頂線結果及公司簡報更新', url: 'https://www.sec.gov/edgar/browse/?CIK=0001599298' },
+            { date: '2026-11-30', form: '8-K', doc: 'smmt-20261130.htm', note: 'HARMONi-3 鱗癌 PFS 達標官方公告', url: 'https://www.sec.gov/edgar/browse/?CIK=0001599298' },
+            { date: '2026-11-20', form: 'Form 4', doc: 'wk-form4_1795217167.xml', note: '內部人股權變動申報', url: 'https://www.sec.gov/edgar/browse/?CIK=0001599298' }
+          ],
+          biotech: {
+            cashSummary: [
+              { label: '現金與短期投資', value: '~$2.57B', sub: '截至 2026/10/31（未經審計）' },
+              { label: '帳面負債', value: '$0', sub: '零負債，ATM 抽水警報解除' },
+              { label: 'AZN 戰略入股錨定', value: '$18.36', sub: '2026/10/05 交割 $20 億可轉優先股' },
+              { label: 'Q3 Non-GAAP R&D', value: '$145.2M', sub: 'EPS $(0.20) 優於市場預期' }
+            ],
+            harmoniComparison: {
+              labels: ['mPFS 依沃西組 (月)', 'mPFS 對照組 (月)', 'mPFS 淨延長 (月)'],
+              h3: [10.4, 6.4, 4.0],
+              h6: [11.14, 6.9, 4.24],
+              meta: [
+                { metric: '受試者規模與區域', h3: 'n=603（北美＋歐洲西方佔約 60%）', h6: 'n=532（100% 中國患者）' },
+                { metric: '頭對頭對照組', h3: 'Keytruda (Pembrolizumab) + 化療', h6: '替雷利珠單抗 + 化療' },
+                { metric: 'PFS 風險比 (HR)', h3: '0.70（達統計顯著，亞歐一致）', h6: '0.60（p < 0.0001）' },
+                { metric: '期中 OS 表現', h3: '正向趨勢（數值未揭露，持續隨訪）', h6: '已達顯著：HR 0.66 (p=0.0017)，27.9 vs 23.7 月' },
+                { metric: '嚴重 / 致死 TRAE', h3: '30.6% vs 23.1% ｜ 5.1% (n=15) vs 4.1% (n=12)', h6: '≥3 級 69% vs 59% ｜ 死亡率兩組均約 4%' }
+              ]
+            },
+            pipelines: [
+              { code: 'HARMONi-3 (鱗癌)', indication: '1L 轉移性鱗狀 NSCLC', control: 'vs. Keytruda + 化療', status: 'PFS 已達標 (2026/11/30)', next: '2027 1H OS 期中分析 / FDA 溝通' },
+              { code: 'HARMONi-3 (非鱗癌)', indication: '1L 轉移性非鱗狀 NSCLC', control: 'vs. Keytruda + 化療', status: '2026 Q2 完成收案', next: '2027 1H PFS 頂線讀出' },
+              { code: 'HARMONi-7', indication: '1L PD-L1≥50% 單藥 NSCLC', control: 'vs. Keytruda 單藥', status: '全球三期推進中 (n=780)', next: '2028 年中 PFS/OS 審批數據' },
+              { code: 'HARMONi-10', indication: '不可切除 III 期 NSCLC 鞏固治療', control: 'vs. Durvalumab (Imfinzi)', status: '2026/11 新啟動', next: '收案進度追蹤' },
+              { code: 'HARMONi-GI3', indication: '1L 轉移性結直腸癌 (CRC)', control: 'vs. 貝伐珠單抗 + 化療', status: '收案超前預期 (n=900)', next: '2027 Q3 完成全部收案' },
+              { code: 'HARMONi-GU1', indication: '1L 尿路上皮癌 (UC)', control: '+EV vs. Keytruda + EV', status: '全球後期管線', next: '切入膀胱癌 ADC 聯用標準' },
+              { code: 'SMT112-216', indication: '1L 透明細胞腎癌 (ccRCC)', control: '±Cadonilimab/Ipi vs. O+Y', status: '2026/10 啟動全球二期', next: '探索雙抗聯用方案' },
+              { code: 'ILLUMINE / EA2251', indication: '1L 頭頸癌 / 1L 膽道癌 (BTC)', control: 'GORTEC & ECOG-ACRIN 主導', status: '學術組織合作推進', next: '2026 Q4 美國中心啟動' }
+            ],
+            partners: [
+              { partner: 'AstraZeneca + 第一三共', asset: 'TROP2 ADC (DATROWAY®)', target: '1L 三陰性乳癌 (TNBC) / 肺癌', date: '2026/10' },
+              { partner: 'AstraZeneca', asset: 'CLDN18.2 ADC (Sone-Ve) + MOU', target: '消化道腫瘤（胃癌／膽道癌）', date: '2026/09' },
+              { partner: 'GSK', asset: 'B7-H3 ADC (Ris-Rez)', target: '小細胞肺癌 (SCLC) / NSCLC', date: '2026/01' },
+              { partner: 'Revolution Medicines', asset: '三款 RAS(ON) 抑制劑', target: 'RAS 突變 NSCLC / 胰臟癌 / 腸癌', date: '2025/06' },
+              { partner: 'Arcus Biosciences', asset: 'HIF-2α 抑制劑 (Casdatifan)', target: '透明細胞腎癌 (ccRCC)', date: '2026/07（預計 2027 中初步數據）' }
+            ]
+          },
+          optionsRaw: 'SMMT\t2026\t12\t18\t14\t000\tC P\t980\t3120\nSMMT\t2026\t12\t18\t15\t000\tC P\t2450\t4200\nSMMT\t2026\t12\t18\t16\t000\tC P\t3890\t2600\nSMMT\t2026\t12\t18\t18\t000\tC P\t7640\t980\nSMMT\t2026\t12\t18\t20\t000\tC P\t12400\t620\nSMMT\t2026\t12\t18\t25\t000\tC P\t14200\t110\nSMMT\t2026\t12\t18\t30\t000\tC P\t18600\t45',
+          optionsUpdated: '待月度排程接入最新 OCC 全鏈',
+          bullPoints: [
+            '全球首個三期 MRCT 頭對頭擊敗 Keytruda＋化療（HARMONi-3 鱗癌 mPFS 10.4 vs 6.4 個月，HR 0.70）。',
+            '西方患者佔約 60% 且貢獻大多數事件，徹底粉碎「中國數據折價」質疑，對照組 6.4 個月精準對齊 KEYNOTE-407 歷史基準。',
+            '截至 2026/10/31 帳上現金約 25.7 億美元、零負債，徹底消除 ATM 抽水稀釋風險。',
+            'AZN、第一三共、GSK 等 Big Pharma 陸續以 ADC 綁定 Ivonescimab，確立 IO 2.0 聯合基石地位。'
+          ],
+          bearPoints: [
+            'HARMONi（EGFR 後線）已於 2026/11/14 收到 FDA 完整回覆函（CRL），證實 FDA 極大概率要求看到統計顯著 OS 才放行。',
+            'HARMONi-3 鱗癌期中 OS 僅揭露「正向趨勢」，未公開具體 HR、p 值與事件成熟度，美國 BLA 遞交時間仍存變數。',
+            '嚴重 TRAE（30.6% vs 23.1%）高出 7.5%、致死性 TRAE（5.1% vs 4.1%）多 3 例，需緊盯醫學大會公布抗 VEGF 出血佔比。',
+            '2026 年 12 月中旬面臨 COINS（12/07）與 BIOSECURE 首批名單（12/18）雙重地緣政策敏感期。'
+          ]
+        },
+        GME: {
+          symbol: 'GME',
+          cik: '0001326380',
+          name: 'GameStop Corp.',
+          sector: '特殊事件博弈 · 資本重組與微觀結構',
+          template: 'special_situation',
+          stage: 'Stage 1 打底突破觀察',
+          lastVerified: '2026-12-02',
+          anchorFloor: '極端降本增效確立全年 $6 億 EBITDA 硬底板預期 ＋ Ryan Cohen 2026/09 個人增持逾 $2,000 萬',
+          thesis: '實體零售見頂後，Ryan Cohen 零薪鎖倉並轉向「資本重組／潛在 eBay 併購或代理人戰爭」與「SEC 代幣化股票 5 年創新豁免框架下的企業行動」；結合 FTD 峰值、暗池高做空與 2027/01/15 期權黃金三角形成非對稱事件博弈。',
+          invalidation: 'Q3 財報未釋出資本配置或企業行動進展且股價放量跌破關鍵支撐位（如 $24 / 趨勢線）。',
+          shortInterest: '官方公開 ~8.56%–9.25%（暗池日均做空量長期 51%–63%）',
+          scenarios: [
+            { label: 'Q3 財報引爆企業行動（併購進展／特別股息）', prob: 35, range: '$30 – $50+', color: '#10b981', note: '觸發 12/18 $25C 與 2027/01/15 $30C/$50C 黃金三角 Gamma Squeeze' },
+            { label: '業績穩健但無重大宣告（造市商區間壓盤）', prob: 45, range: '$22 – $28', color: '#f59e0b', note: '圍繞 $24–$25 機構對鎖錨定區震盪，近月價外 Call 遭 IV Crush 與 Theta 絞殺' },
+            { label: '轉型推進遲緩或大盤回調跌破支撐', prob: 20, range: '$18 – $21', color: '#f43f5e', note: '官方低 SI 難以自然逼空，回測底部支撐與現金防線' }
+          ],
+          secFilings: [
+            { date: '2026-11-25', form: '8-K', doc: 'gme-20261124.htm', note: '最新重大事件申報（SEC EDGAR 實測檢出）', url: 'https://www.sec.gov/edgar/browse/?CIK=0001326380' },
+            { date: '2026-10-30', form: '25-NSE', doc: 'primary_doc.xml', note: 'GME.WS 認股權證到期摘牌申報', url: 'https://www.sec.gov/edgar/browse/?CIK=0001326380' },
+            { date: '2026-10-19', form: '8-K', doc: 'gme-20261019.htm', note: '公司重大事項公告', url: 'https://www.sec.gov/edgar/browse/?CIK=0001326380' }
+          ],
+          microstructure: {
+            metrics: [
+              { label: '2026/09/01 FTD 極值', value: '2,570,429 股', sub: '名目約 $4,834 萬（2024/05 峰值 4.5 倍）' },
+              { label: '2026/09 月均 FTD', value: '177,216 股', sub: '09/21 次峰值 521,614 股 → 09/30 歸零至 195 股' },
+              { label: '暗池／場外做空比', value: '51% – 63%', sub: '長期高於 50%，真實流通籌碼緊缺' },
+              { label: '異常 DOOMPs (GME1)', value: '198,290 張', sub: '2027/12/17 $5 Put（對應近 2,000 萬股）' }
+            ],
+            ftdRecords: [
+              { date: '2026-09-01', qty: 2570429, price: 18.81, t35: '2026-10-06' },
+              { date: '2026-09-10', qty: 312400, price: 21.40, t35: '2026-10-15' },
+              { date: '2026-09-21', qty: 521614, price: 22.90, t35: '2026-10-26' },
+              { date: '2026-09-25', qty: 148200, price: 23.50, t35: '2026-10-30' },
+              { date: '2026-09-30', qty: 195, price: 24.10, t35: '2026-11-04' }
+            ],
+            regulatoryDelays: [
+              { agency: 'CFTC Part 17 大額交易者報告', ref: 'No-Action Letter 26-02 (2026/01/27)', deadline: '延遲至 2027-07-26', impact: '機構繼續沿用舊系統，衍生品真實倉位維持不透明' },
+              { agency: 'SEC 基於證券的掉期報告 (Reg SBSR)', ref: '2025/04 聯邦公報延期', deadline: '延遲至 2029-11-05', impact: 'Total Return Swaps (TRS) 股權掉期數據未來三年免公開' },
+              { agency: 'SEC 代幣化股票創新豁免框架', ref: '2026/09/17 發布（30 天默許期至 10/17）', deadline: '2026-10-17 後具合法窗口', impact: '理論上開啟合規區塊鏈資產／特別股息發放路徑（屬推演假設）' }
+            ],
+            historicalNotes: [
+              { title: 'GME.WS 認股權證到期覆盤（2026/10/30）', desc: '行使價 $32.00；OCC 備忘錄明確到期後無補償移除，10/30 同步完成 25-NSE 摘牌。' },
+              { title: 'Ryan Cohen 2026/10 訪談與 13D 增持反差', desc: '訪談口頭示弱稱「生存模式」，但 9 月窗口關閉前個人斥資逾 $2,000 萬增持，且 2026/05 曾公開提出收購 eBay 意向。' }
+            ]
+          },
+          optionsRaw: [
+            'GME\t2026\t10\t23\t20\t000\tC P\t2457\t1157\t25000000',
+            'GME\t2026\t10\t23\t22\t000\tC P\t785\t1540\t25000000',
+            'GME\t2026\t10\t23\t23\t000\tC P\t1115\t1859\t25000000',
+            'GME\t2026\t10\t23\t24\t000\tC P\t7658\t3014\t25000000',
+            'GME\t2026\t10\t23\t25\t000\tC P\t7180\t4211\t25000000',
+            'GME\t2026\t10\t23\t26\t000\tC P\t14398\t5761\t25000000',
+            'GME\t2026\t10\t23\t27\t000\tC P\t21489\t1952\t25000000',
+            'GME\t2026\t10\t23\t28\t000\tC P\t16271\t436\t25000000',
+            'GME\t2026\t10\t23\t30\t000\tC P\t21375\t30\t25000000',
+            'GME\t2026\t10\t23\t32\t000\tC P\t6627\t101\t25000000',
+            'GME\t2026\t10\t23\t35\t000\tC P\t14398\t50\t25000000',
+            'GME\t2027\t12\t17\t3\t000\tC P\t489\t1073\t25000000',
+            'GME1\t2027\t12\t17\t3\t000\tC P\t388\t58888\t25000000',
+            'GME\t2027\t12\t17\t5\t000\tC P\t633\t19593\t25000000',
+            'GME1\t2027\t12\t17\t5\t000\tC P\t741\t198290\t25000000',
+            'GME1\t2027\t12\t17\t23\t000\tC P\t17011\t757\t25000000',
+            'GME\t2027\t12\t17\t30\t000\tC P\t3856\t130\t25000000',
+            'GME1\t2027\t12\t17\t30\t000\tC P\t8277\t1628\t25000000',
+            'GME\t2027\t12\t17\t50\t000\tC P\t6289\t16\t25000000',
+            'GME1\t2027\t12\t17\t50\t000\tC P\t11877\t1530\t25000000',
+            '1GME\t2028\t01\t20\t32\t000\tC\t7750\t0\t25000000',
+            'GME\t2028\t01\t21\t5\t000\tC P\t1521\t34364\t25000000',
+            'GME\t2028\t01\t21\t25\t000\tC P\t29891\t1451\t25000000',
+            'GME\t2028\t01\t21\t40\t000\tC P\t24718\t390\t25000000'
+          ].join('\n'),
+          optionsUpdated: '來源：OCC Series Search 快照（含 GME / GME1 / 1GME）',
+          bullPoints: [
+            'Q3 財報（預計 12/08–10）將驗證降本增效成果與全年 $6 億 EBITDA 底板，並成為重大資本行動宣告窗口。',
+            '2026/09 單日 FTD 衝上 257 萬股（2024/05 峰值 4.5 倍），配合 51%–63% 暗池做空比，顯示底層籌碼高度緊繃。',
+            '2026/12/18（$25C 逾 2.9 萬張）與 2027/01/15（$25/$30/$50 逾 15 萬張 Call）形成清晰機構期權陣型。',
+            'Ryan Cohen 9 月個人真金白銀增持逾 $2,000 萬且零薪綁定股權，與股東利益高度一致。'
+          ],
+          bearPoints: [
+            '官方公開做空比例僅 ~8.5%–9.25%，若無實質企業行動（併購／特別股息），單靠自然買盤極難觸發史詩級軋空。',
+            '「代幣化特別股息」與「eBay 代理人戰爭落地」目前屬邏輯推演假設，尚未獲公司正式公告確認。',
+            '造市商對近月期權的 Max Pain 壓盤能力極強，價外短期 Call 面臨嚴重的 Theta 時間耗損與財報後 IV Crush。',
+            'CFTC 與 SEC 掉期報告分別延至 2027 與 2029 年，短期無法指望監管機構主動掀開空頭黑箱。'
+          ]
+        }
+      },
+      catalysts: [
+        { id: 'c1', ticker: 'SMMT', date: '2026-11-14', title: 'HARMONi (EGFR 後線) FDA PDUFA 決策', category: '監管/FDA', basis: 'FACT', score: 8.5, tier: 'Tier 2', status: 'SETTLED', locked: true, sourceUrl: 'https://www.sec.gov/edgar/browse/?CIK=0001599298', detail: '結果：FDA 發出完整回覆函（CRL），主因主要 OS 未達統計顯著。戰略重心已 100% 轉向一線 HARMONi-3 / 7。' },
+        { id: 'c2', ticker: 'SMMT', date: '2026-11-30', title: 'HARMONi-3 鱗癌全球三期 PFS 頂線讀出', category: '臨床數據', basis: 'FACT', score: 9.6, tier: 'Tier 1', status: 'SETTLED', locked: true, sourceUrl: 'https://www.sec.gov/edgar/browse/?CIK=0001599298', detail: '結果：大勝！n=603（西方佔 60%），mPFS 10.4 vs 6.4 個月（+4.0 月，HR 0.70），期中 OS 呈正向趨勢。' },
+        { id: 'c3', ticker: 'GME', date: '2026-10-30', title: 'GME.WS 認股權證到期日（$32 行使價）', category: '期權/籌碼', basis: 'FACT', score: 7.8, tier: 'Tier 2', status: 'SETTLED', locked: true, sourceUrl: 'https://www.sec.gov/edgar/browse/?CIK=0001326380', detail: '已到期並依 OCC 規則無補償移除，10/30 同步申報 25-NSE 摘牌。' },
+        { id: 'c4', ticker: 'SMMT', date: '2026-12-07', title: '美國 COINS 法案規則政策窗口', category: '地緣政策', basis: 'FACT', score: 7.6, tier: 'Tier 2', status: 'UPCOMING', locked: false, sourceUrl: 'https://www.smmttx.com/overview/default.aspx', detail: '中美生技跨境投資與授權審查敏感節點；若無針對性條款則屬情緒利空出盡。' },
+        { id: 'c5', ticker: 'GME', date: '2026-12-09', title: 'GameStop 2026 Q3 財報發布（預計 12/08–10 窗口）', category: '財報/法說', basis: 'FACT', score: 9.2, tier: 'Tier 1', status: 'UPCOMING', locked: false, sourceUrl: 'https://investor.gamestop.com/overview/default.aspx', detail: '驗證全年 $6 億 EBITDA 底板，並觀察管理層是否釋出資本配置、eBay 併購或特別股息訊號。' },
+        { id: 'c6', ticker: 'SMMT', date: '2026-12-18', title: 'BIOSECURE 生物安全法案首批名單公布窗口', category: '地緣政策', basis: 'FACT', score: 8.4, tier: 'Tier 2', status: 'UPCOMING', locked: false, sourceUrl: 'https://www.smmttx.com/overview/default.aspx', detail: '檢視康方生物合作與中國引進管線是否受市場情緒波及。' },
+        { id: 'c7', ticker: 'GME', date: '2026-12-18', title: '12/18 期權結算週（$25C 機構買盤牆）', category: '期權/籌碼', basis: 'HYPO', score: 8.6, tier: 'Tier 2', status: 'UPCOMING', locked: false, sourceUrl: 'https://www.theocc.com/market-data/market-data-reports/series-and-trading-data/series-search', detail: '12/18 $25C OI 達 29,730 張（Call/Put 比 27:1），觀察財報後能否站穩 $25.50 樞紐。' },
+        { id: 'c8', ticker: 'GME', date: '2027-01-15', title: '270115 LEAPS 黃金三角期權結算（$25/$30/$50C）', category: '期權/籌碼', basis: 'FACT', score: 9.4, tier: 'Tier 1', status: 'UPCOMING', locked: false, sourceUrl: 'https://www.theocc.com/market-data/market-data-reports/series-and-trading-data/series-search', detail: '全鏈主力沉澱節點（$30C 逾 5.4 萬張、$50C 逾 5.3 萬張），覆蓋 Q3 財報後跨年窗口。' },
+        { id: 'c9', ticker: 'SMMT', date: '2027-04-30', title: 'HARMONi-3 鱗癌 OS 期中分析 ＋ 非鱗癌 PFS 讀出（2027 1H）', category: '臨床數據', basis: 'FACT', score: 9.8, tier: 'Tier 1', status: 'UPCOMING', locked: false, sourceUrl: 'https://clinicaltrials.gov/search?spons=Summit%20Therapeutics', detail: '決定美國 FDA 一線完全批准時間表的終極門檻，核心觀察 OS p 值與出血安全佔比。' },
+        { id: 'c10', ticker: 'SMMT', date: '2027-06-05', title: 'ASCO 2027 醫學大會詳細數據發布（2027/06/04–08）', category: '臨床數據', basis: 'HYPO', score: 9.1, tier: 'Tier 1', status: 'UPCOMING', locked: false, sourceUrl: 'https://www.smmttx.com/overview/default.aspx', detail: '預期公開 HARMONi-3 完整 Kaplan-Meier 生存曲線、亞組分析及致死 TRAE 詳細拆分。' },
+        { id: 'c11', ticker: 'GME', date: '2027-07-26', title: 'CFTC Part 17 大額交易者報告合規死線', category: '監管/FDA', basis: 'FACT', score: 7.2, tier: 'Tier 3', status: 'UPCOMING', locked: false, sourceUrl: 'https://www.sec.gov/edgar/browse/?CIK=0001326380', detail: 'CFTC NAL 26-02 展期 18 個月後的到期日，觀察監管是否再度延期。' },
+        { id: 'c12', ticker: 'SMMT', date: '2027-09-30', title: 'HARMONi-GI3（一線結直腸癌）完成 900 人收案', category: '臨床數據', basis: 'FACT', score: 7.8, tier: 'Tier 2', status: 'UPCOMING', locked: false, sourceUrl: 'https://clinicaltrials.gov/search?spons=Summit%20Therapeutics', detail: '泛癌種擴張里程碑，驗證依沃西單抗在非肺癌大市場的推進速度。' },
+        { id: 'c13', ticker: 'SMMT', date: '2028-06-15', title: 'HARMONi-7（一線 PD-L1≥50% 單藥 vs Keytruda）終極讀出', category: '臨床數據', basis: 'FACT', score: 10.0, tier: 'Tier 1', status: 'UPCOMING', locked: false, sourceUrl: 'https://clinicaltrials.gov/search?spons=Summit%20Therapeutics', detail: '核彈級催化劑，直接決定能否衝擊百億美元級藥王估值區間。' }
+      ]
+    };
+
+    (async function () {
+      let research = FALLBACK_DATA;
+      try {
+        const resp = await fetch('./data/research.json?t=' + Date.now());
+        if (resp.ok) {
+          const remote = await resp.json();
+          if (remote && remote.tickers && remote.catalysts) research = remote;
+        }
+      } catch (e) {}
+
+      const state = {
+        view: 'overview',
+        activeTicker: Object.keys(research.tickers)[0] || 'SMMT',
+        activeSubtab: 'catalysts',
+        charts: {}
+      };
+
+      const BASE_DATE_STR = research.meta.lastUpdated || '2026-12-02';
+
+      function daysBetween(dateStr) {
+        const base = new Date(BASE_DATE_STR + 'T00:00:00Z');
+        const target = new Date(dateStr + 'T00:00:00Z');
+        if (isNaN(target.getTime())) return 0;
+        return Math.round((target - base) / 86400000);
+      }
+
+      function tierBadgeClass(tier) {
+        if (tier === 'Tier 1') return 'badge-tier1';
+        if (tier === 'Tier 2') return 'badge-tier2';
+        return 'badge-tier3';
+      }
+
+      function destroyAllCharts() {
+        Object.keys(state.charts).forEach(k => {
+          state.charts[k].destroy();
+          delete state.charts[k];
+        });
+      }
+
+      function parseOccRawRecords(rawText, baseSymbol) {
+        const lines = (rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const records = [];
+        const baseClean = (baseSymbol || '').toUpperCase();
+        const occRegex = /^([A-Z0-9]+)\s+(\d{4})\s+(\d{1,2})\s+(\d{1,2})\s+(\d+)\s+(\d{1,4})\s+(C\s+P|C|P)\s+(\d+)\s+(\d+)(?:\s+\d+)?$/i;
+        for (const line of lines) {
+          const m = line.match(occRegex);
+          if (m) {
+            const product = m[1].toUpperCase();
+            const expiry = `${m[2]}-${m[3].padStart(2, '0')}-${m[4].padStart(2, '0')}`;
+            const strike = parseFloat(`${m[5]}.${m[6]}`);
+            const callOi = parseInt(m[8], 10) || 0;
+            const putOi = parseInt(m[9], 10) || 0;
+            const isStd = baseClean ? product === baseClean : !/\d/.test(product);
+            records.push({ product, expiry, strike, callOi, putOi, isStd });
+          }
+        }
+        return records;
+      }
+
+      function analyzeOptions(records, expiryFilter, contractFilter) {
+        if (!records.length) return null;
+        let filtered = records;
+        if (expiryFilter && expiryFilter !== 'ALL') filtered = filtered.filter(r => r.expiry === expiryFilter);
+        if (contractFilter === 'STD') filtered = filtered.filter(r => r.isStd);
+        else if (contractFilter === 'NONSTD') filtered = filtered.filter(r => !r.isStd);
+        if (!filtered.length) return { empty: true };
+
+        const strikeMap = new Map();
+        for (const r of filtered) {
+          const prev = strikeMap.get(r.strike) || { strike: r.strike, callOi: 0, putOi: 0 };
+          prev.callOi += r.callOi;
+          prev.putOi += r.putOi;
+          strikeMap.set(r.strike, prev);
+        }
+        const rows = Array.from(strikeMap.values()).sort((a, b) => a.strike - b.strike);
+        let totalCalls = 0, totalPuts = 0;
+        let callWall = rows[0], putFloor = rows[0];
+        for (const r of rows) {
+          totalCalls += r.callOi;
+          totalPuts += r.putOi;
+          if (r.callOi > callWall.callOi) callWall = r;
+          if (r.putOi > putFloor.putOi) putFloor = r;
+        }
+        let maxPainStrike = rows[0].strike, minPayout = Infinity;
+        for (const cand of rows) {
+          let payout = 0;
+          for (const r of rows) {
+            if (cand.strike > r.strike) payout += (cand.strike - r.strike) * r.callOi * 100;
+            else if (cand.strike < r.strike) payout += (r.strike - cand.strike) * r.putOi * 100;
+          }
+          if (payout < minPayout) { minPayout = payout; maxPainStrike = cand.strike; }
+        }
+        const pcRatio = totalCalls > 0 ? (totalPuts / totalCalls).toFixed(2) : '0.00';
+        const whales = [...records]
+          .map(r => ({ ...r, maxSide: Math.max(r.callOi, r.putOi), side: r.callOi >= r.putOi ? 'CALL' : 'PUT' }))
+          .sort((a, b) => b.maxSide - a.maxSide)
+          .slice(0, 8);
+        return { empty: false, rows, callWall, putFloor, maxPainStrike, pcRatio, whales };
+      }
+
+      function renderHeader() {
+        document.getElementById('headerLastSync').textContent = `驗證日 ${research.meta.lastUpdated}`;
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.nav === state.view;
+          btn.classList.toggle('bg-sky-500/20', active);
+          btn.classList.toggle('text-sky-300', active);
+          btn.classList.toggle('border', active);
+          btn.classList.toggle('border-sky-500/40', active);
+          btn.classList.toggle('text-term-muted', !active);
+          btn.classList.toggle('hover:text-slate-200', !active);
+        });
+
+        const symbols = Object.keys(research.tickers);
+        const strip = document.getElementById('tickerStrip');
+        strip.innerHTML = symbols.map(sym => {
+          const active = state.view === 'ticker' && state.activeTicker === sym;
+          const upCount = research.catalysts.filter(c => c.ticker === sym && c.status === 'UPCOMING').length;
+          return `
+            <button type="button" data-open-ticker="${sym}" class="shrink-0 px-2.5 py-1 rounded text-xs font-mono flex items-center gap-1.5 border transition ${active ? 'bg-sky-500/20 border-sky-400/50 text-sky-200' : 'bg-term-panel border-term-border text-slate-300 hover:border-term-borderHi'}">
+              <span class="font-bold">$${sym}</span>
+              <span class="text-[10px] px-1 rounded bg-slate-800 text-term-muted tabular">${upCount}</span>
+            </button>
+          `;
+        }).join('');
+
+        strip.querySelectorAll('[data-open-ticker]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeTicker = btn.dataset.openTicker;
+            state.view = 'ticker';
+            renderApp();
+          });
+        });
+
+        const planned = research.meta.plannedTickers || [];
+        document.getElementById('plannedStrip').innerHTML = planned.map(p => `
+          <span class="shrink-0 px-2 py-0.5 rounded text-[11px] font-mono border border-dashed border-term-border text-term-muted">$${p.symbol} · ${p.status}</span>
+        `).join('');
+      }
+
+      function renderOverview() {
+        const symbols = Object.keys(research.tickers);
+        const upcoming = research.catalysts.filter(c => c.status === 'UPCOMING');
+        const next30 = upcoming.filter(c => { const d = daysBetween(c.date); return d >= 0 && d <= 30; });
+        const tier1Upcoming = upcoming.filter(c => c.tier === 'Tier 1');
+        const settledCount = research.catalysts.filter(c => c.status === 'SETTLED').length;
+        const factCount = research.catalysts.filter(c => c.basis === 'FACT').length;
+        const hypoCount = research.catalysts.filter(c => c.basis === 'HYPO').length;
+
+        document.getElementById('overviewKpis').innerHTML = `
+          <div class="panel p-4">
+            <div class="text-[11px] font-mono text-term-muted uppercase">研究覆蓋標的</div>
+            <div class="text-2xl font-mono font-bold text-slate-100 mt-1 tabular">${symbols.length}</div>
+            <div class="text-[11px] text-term-muted mt-1">${symbols.map(s => '$' + s).join(' · ')}（規劃：SPCX / NVDA）</div>
+          </div>
+          <div class="panel p-4">
+            <div class="text-[11px] font-mono text-term-muted uppercase">未來 30 天催化劑</div>
+            <div class="text-2xl font-mono font-bold text-amber-400 mt-1 tabular">${next30.length}</div>
+            <div class="text-[11px] text-term-muted mt-1">集中於 2026 年 12 月中旬</div>
+          </div>
+          <div class="panel p-4">
+            <div class="text-[11px] font-mono text-term-muted uppercase">Tier 1 核心催化劑</div>
+            <div class="text-2xl font-mono font-bold text-rose-400 mt-1 tabular">${tier1Upcoming.length}</div>
+            <div class="text-[11px] text-term-muted mt-1">10 分制評分 ≥ 9.0 核彈級</div>
+          </div>
+          <div class="panel p-4">
+            <div class="text-[11px] font-mono text-term-muted uppercase">已落地覆盤節點</div>
+            <div class="text-2xl font-mono font-bold text-emerald-400 mt-1 tabular">${settledCount}</div>
+            <div class="text-[11px] text-term-muted mt-1">官方事實 ${factCount} · 推演假設 ${hypoCount}</div>
+          </div>
+        `;
+
+        document.getElementById('overviewTickerCards').innerHTML = symbols.map(sym => {
+          const t = research.tickers[sym];
+          const nextCat = research.catalysts.filter(c => c.ticker === sym && c.status === 'UPCOMING').sort((a, b) => a.date.localeCompare(b.date))[0];
+          const nextDays = nextCat ? daysBetween(nextCat.date) : null;
+          const probBars = (t.scenarios || []).map(sc => `<div style="width:${sc.prob}%;background:${sc.color}" title="${sc.label}: ${sc.prob}%" class="h-2 first:rounded-l last:rounded-r"></div>`).join('');
+          return `
+            <div class="panel p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-sky-500/40 transition">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-lg font-bold text-slate-100">$${t.symbol}</span>
+                      <span class="text-xs text-term-muted">${t.name}</span>
+                    </div>
+                    <div class="text-[11px] text-sky-400 mt-0.5">${t.sector}</div>
+                  </div>
+                  <span class="text-[11px] font-mono px-2 py-1 rounded bg-slate-800/90 border border-term-border text-slate-200">${t.stage}</span>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">${t.thesis}</p>
+                <div class="panel-subtle p-2.5 text-[11px]">
+                  <span class="text-term-muted font-mono">估值錨點：</span>
+                  <span class="text-emerald-300">${t.anchorFloor}</span>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="flex justify-between text-[11px] text-term-muted">
+                    <span>情景機率分佈（研究假設）</span>
+                    <span class="font-mono">${t.scenarios.map(s => s.prob + '%').join(' / ')}</span>
+                  </div>
+                  <div class="flex gap-0.5 w-full bg-term-bg rounded overflow-hidden">${probBars}</div>
+                </div>
+              </div>
+              <div class="pt-3 border-t border-term-border flex items-center justify-between gap-2">
+                <div class="text-xs truncate">
+                  ${nextCat ? `<span class="text-term-muted">下一催化：</span><span class="font-mono text-amber-300">${nextCat.date} (T-${nextDays}d)</span> · <span class="text-slate-200">${nextCat.title}</span>` : '<span class="text-term-muted">暫無排程</span>'}
+                </div>
+                <button type="button" data-card-open="${sym}" class="shrink-0 px-3 py-1.5 rounded-md bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-medium transition">
+                  檢視研究 →
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.querySelectorAll('[data-card-open]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeTicker = btn.dataset.cardOpen;
+            state.view = 'ticker';
+            renderApp();
+          });
+        });
+
+        const filterEl = document.getElementById('radarTickerFilter');
+        const prevVal = filterEl.value || 'ALL';
+        filterEl.innerHTML = '<option value="ALL">全部標的</option>' + symbols.map(s => `<option value="${s}">$${s}</option>`).join('');
+        filterEl.value = symbols.includes(prevVal) ? prevVal : 'ALL';
+        renderRadarTable(false);
+      }
+
+      function renderRadarTable(onlyDec) {
+        const tf = document.getElementById('radarTickerFilter').value;
+        const sf = document.getElementById('radarStatusFilter').value;
+        const bf = document.getElementById('radarBasisFilter').value;
+        let list = [...research.catalysts];
+        if (tf !== 'ALL') list = list.filter(c => c.ticker === tf);
+        if (sf !== 'ALL') list = list.filter(c => c.status === sf);
+        if (bf !== 'ALL') list = list.filter(c => c.basis === bf);
+        if (onlyDec) list = list.filter(c => c.date.startsWith('2026-12'));
+        list.sort((a, b) => a.date.localeCompare(b.date));
+
+        const tbody = document.getElementById('radarTableBody');
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-term-muted">目前篩選條件下無催化劑紀錄。</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.map(c => {
+          const diff = daysBetween(c.date);
+          const countdown = c.status === 'SETTLED'
+            ? '<span class="text-slate-500">已結算</span>'
+            : (diff < 0 ? `<span class="text-amber-400">逾期 ${Math.abs(diff)}d</span>` : `<span class="${diff <= 16 ? 'text-rose-400 font-bold' : 'text-sky-300'}">T-${diff}d</span>`);
+          return `
+            <tr class="hover:bg-term-panel2/60 transition align-top">
+              <td class="py-3 pr-3 font-mono whitespace-nowrap tabular">
+                <div class="text-slate-200">${c.date}</div>
+                <div class="text-[11px] mt-0.5">${countdown}</div>
+              </td>
+              <td class="py-3 px-2 whitespace-nowrap">
+                <button type="button" data-jump-sym="${c.ticker}" class="font-mono font-bold text-sky-400 hover:underline">$${c.ticker}</button>
+                <div class="text-[10px] text-term-muted mt-0.5">${c.category}</div>
+              </td>
+              <td class="py-3 px-2 min-w-[240px]">
+                <div class="font-medium text-slate-100 flex items-center gap-1.5 flex-wrap">
+                  <span>${c.title}</span>
+                  ${c.sourceUrl ? `<a href="${c.sourceUrl}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-mono text-sky-400 hover:underline">來源 ↗</a>` : ''}
+                </div>
+                <div class="text-[11px] text-term-muted mt-1 leading-relaxed">${c.detail}</div>
+              </td>
+              <td class="py-3 px-2 whitespace-nowrap font-mono tabular">
+                <span class="px-1.5 py-0.5 rounded text-[10px] ${tierBadgeClass(c.tier)}">${c.score.toFixed(1)} · ${c.tier}</span>
+              </td>
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-mono ${c.basis === 'FACT' ? 'badge-fact' : 'badge-hypo'}">${c.basis === 'FACT' ? '官方事實' : '推演假設'}</span>
+              </td>
+              <td class="py-3 pl-2 text-right whitespace-nowrap font-mono text-[11px]">
+                <span class="${c.status === 'SETTLED' ? 'text-slate-400' : 'text-emerald-400'}">${c.status === 'SETTLED' ? '已覆盤' : '追蹤中'}</span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('[data-jump-sym]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeTicker = btn.dataset.jumpSym;
+            state.view = 'ticker';
+            renderApp();
+          });
+        });
+      }
+
+      function renderTickerWorkspace() {
+        const t = research.tickers[state.activeTicker];
+        if (!t) return;
+        document.getElementById('tickerAnchorHeader').innerHTML = `
+          <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+            <div class="space-y-2 max-w-3xl">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="font-mono text-2xl font-bold text-slate-100">$${t.symbol}</span>
+                <span class="text-sm text-term-muted">${t.name}</span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">${t.sector}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${t.thesis}</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1 text-xs">
+                <div class="panel-subtle p-2.5">
+                  <div class="text-[10px] font-mono text-emerald-400 uppercase mb-0.5">估值底線 / 護城河</div>
+                  <div class="text-slate-200">${t.anchorFloor}</div>
+                </div>
+                <div class="panel-subtle p-2.5">
+                  <div class="text-[10px] font-mono text-rose-400 uppercase mb-0.5">核心論點證偽紅線</div>
+                  <div class="text-slate-200">${t.invalidation}</div>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2 shrink-0 lg:w-64">
+              <div class="panel-subtle p-2.5 text-[11px]">
+                <div class="text-term-muted font-mono">Stan Weinstein 階段</div>
+                <div class="text-sky-300 font-semibold mt-0.5">${t.stage}</div>
+              </div>
+              <div class="panel-subtle p-2.5 text-[11px]">
+                <div class="text-term-muted font-mono">空頭／籌碼指標</div>
+                <div class="text-amber-300 mt-0.5">${t.shortInterest}</div>
+              </div>
+              <div class="panel-subtle p-2.5 text-[11px] flex items-center justify-between font-mono">
+                <span class="text-term-muted">SEC CIK</span>
+                <a href="https://www.sec.gov/edgar/browse/?CIK=${t.cik}" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">${t.cik} ↗</a>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('sectorTabLabel').textContent = t.template === 'biotech' ? '生技管線與試驗數據' : 'FTD 結算與微觀結構';
+
+        document.querySelectorAll('.subtab-btn').forEach(btn => {
+          const active = btn.dataset.subtab === state.activeSubtab;
+          btn.classList.toggle('bg-term-panel', active);
+          btn.classList.toggle('text-sky-300', active);
+          btn.classList.toggle('border-b-2', active);
+          btn.classList.toggle('border-sky-400', active);
+          btn.classList.toggle('text-term-muted', !active);
+          btn.classList.toggle('hover:text-slate-200', !active);
+        });
+
+        destroyAllCharts();
+        const container = document.getElementById('tickerSubtabContent');
+        if (state.activeSubtab === 'catalysts') renderSubCatalysts(t, container);
+        else if (state.activeSubtab === 'sector') renderSubSector(t, container);
+        else if (state.activeSubtab === 'options') renderSubOptions(t, container);
+        else if (state.activeSubtab === 'filings') renderSubFilings(t, container);
+        lucide.createIcons();
+      }
+
+      function renderSubCatalysts(t, container) {
+        const cats = research.catalysts.filter(c => c.ticker === t.symbol).sort((a, b) => a.date.localeCompare(b.date));
+        container.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="panel p-4 lg:col-span-2 space-y-3">
+              <h3 class="text-sm font-semibold text-slate-100">$${t.symbol} 催化劑時間軸與歷史覆盤</h3>
+              <div class="space-y-2.5">
+                ${cats.map(c => {
+                  const d = daysBetween(c.date);
+                  return `
+                    <div class="panel-subtle p-3 flex flex-col sm:flex-row sm:items-start justify-between gap-2 ${c.status === 'SETTLED' ? 'opacity-80' : ''}">
+                      <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="font-mono text-xs text-sky-300 tabular">${c.date}</span>
+                          <span class="text-[10px] font-mono px-1.5 py-0.5 rounded ${tierBadgeClass(c.tier)}">${c.score.toFixed(1)} · ${c.tier}</span>
+                          <span class="text-[10px] font-mono px-1.5 py-0.5 rounded ${c.basis === 'FACT' ? 'badge-fact' : 'badge-hypo'}">${c.basis === 'FACT' ? '官方事實' : '推演假設'}</span>
+                          <span class="text-[10px] font-mono text-term-muted">${c.category}</span>
+                        </div>
+                        <div class="text-xs font-semibold text-slate-100">${c.title}</div>
+                        <div class="text-[11px] text-term-muted leading-relaxed">${c.detail}</div>
+                      </div>
+                      <div class="shrink-0 flex sm:flex-col items-end gap-1 font-mono text-[11px]">
+                        <span class="tabular ${c.status === 'SETTLED' ? 'text-slate-500' : 'text-amber-300'}">${c.status === 'SETTLED' ? '已落地' : (d >= 0 ? 'T-' + d + 'd' : '已到期')}</span>
+                        ${c.sourceUrl ? `<a href="${c.sourceUrl}" target="_blank" rel="noopener noreferrer" class="text-[10px] text-sky-400 hover:underline">官方出處 ↗</a>` : ''}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+            <div class="panel p-4 space-y-4">
+              <div>
+                <h3 class="text-sm font-semibold text-slate-100">量化情景機率矩陣</h3>
+                <p class="text-[11px] text-term-muted mt-0.5">主觀推演機率與對應估值區間</p>
+              </div>
+              <div class="relative h-52"><canvas id="scenarioChart"></canvas></div>
+              <div class="space-y-2.5">
+                ${t.scenarios.map(sc => `
+                  <div class="panel-subtle p-2.5 space-y-1">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="font-medium text-slate-100 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:${sc.color}"></span>${sc.label}</span>
+                      <span class="font-mono font-bold tabular" style="color:${sc.color}">${sc.prob}%</span>
+                    </div>
+                    <div class="text-[11px] font-mono text-sky-300">對應區間：${sc.range}</div>
+                    <div class="text-[11px] text-term-muted leading-relaxed">${sc.note}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        state.charts.scenario = new Chart(document.getElementById('scenarioChart'), {
+          type: 'doughnut',
+          data: {
+            labels: t.scenarios.map(s => s.label),
+            datasets: [{ data: t.scenarios.map(s => s.prob), backgroundColor: t.scenarios.map(s => s.color), borderColor: '#111620', borderWidth: 2 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { display: false } } }
+        });
+      }
+
+      function renderSubSector(t, container) {
+        if (t.template === 'biotech' && t.biotech) {
+          const b = t.biotech;
+          container.innerHTML = `
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              ${b.cashSummary.map(m => `
+                <div class="panel p-4">
+                  <div class="text-[11px] font-mono text-term-muted">${m.label}</div>
+                  <div class="text-xl font-mono font-bold text-emerald-400 mt-1 tabular">${m.value}</div>
+                  <div class="text-[11px] text-term-muted mt-1">${m.sub}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="panel p-4 space-y-3">
+                <div>
+                  <h3 class="text-sm font-semibold text-slate-100">HARMONi-3（全球 MRCT）vs HARMONi-6（中國）mPFS 轉化率</h3>
+                  <p class="text-[11px] text-term-muted mt-0.5">西方患者佔 60% 下，mPFS 淨延長 +4.0 月幾乎 1:1 複製中國 +4.24 月表現</p>
+                </div>
+                <div class="relative h-64"><canvas id="biotechChart"></canvas></div>
+              </div>
+              <div class="panel p-4 space-y-3">
+                <h3 class="text-sm font-semibold text-slate-100">核心試驗數據橫向對照表</h3>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs border-collapse">
+                    <thead><tr class="border-b border-term-border text-[11px] font-mono text-term-muted"><th class="py-2 pr-2">指標</th><th class="py-2 px-2 text-sky-300">HARMONi-3 (全球鱗癌)</th><th class="py-2 pl-2 text-emerald-300">HARMONi-6 (中國)</th></tr></thead>
+                    <tbody class="divide-y divide-term-border/60">
+                      ${b.harmoniComparison.meta.map(r => `<tr><td class="py-2.5 pr-2 font-medium text-slate-200 whitespace-nowrap">${r.metric}</td><td class="py-2.5 px-2 text-slate-300">${r.h3}</td><td class="py-2.5 pl-2 text-term-muted">${r.h6}</td></tr>`).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div class="panel p-4 space-y-3">
+              <h3 class="text-sm font-semibold text-slate-100">全球後期臨床管線矩陣（8 項核心試驗）</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead><tr class="border-b border-term-border text-[11px] font-mono text-term-muted"><th class="py-2 pr-2">試驗代號</th><th class="py-2 px-2">癌種與線數</th><th class="py-2 px-2">頭對頭對照組</th><th class="py-2 px-2">目前狀態</th><th class="py-2 pl-2">下一關鍵節點</th></tr></thead>
+                  <tbody class="divide-y divide-term-border/60">
+                    ${b.pipelines.map(p => `<tr class="hover:bg-term-panel2/50"><td class="py-2.5 pr-2 font-mono font-semibold text-sky-300 whitespace-nowrap">${p.code}</td><td class="py-2.5 px-2 text-slate-200">${p.indication}</td><td class="py-2.5 px-2 text-term-muted">${p.control}</td><td class="py-2.5 px-2 text-emerald-300">${p.status}</td><td class="py-2.5 pl-2 text-amber-300">${p.next}</td></tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="panel p-4 space-y-3">
+              <h3 class="text-sm font-semibold text-slate-100">Big Pharma「IO + ADC / 標靶」聯用生態圈</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${b.partners.map(p => `<div class="panel-subtle p-3 space-y-1"><div class="flex items-center justify-between"><span class="font-semibold text-xs text-slate-100">${p.partner}</span><span class="text-[10px] font-mono text-term-muted">${p.date}</span></div><div class="text-xs font-mono text-sky-300">${p.asset}</div><div class="text-[11px] text-term-muted">${p.target}</div></div>`).join('')}
+              </div>
+            </div>
+          `;
+          state.charts.biotech = new Chart(document.getElementById('biotechChart'), {
+            type: 'bar',
+            data: {
+              labels: b.harmoniComparison.labels,
+              datasets: [
+                { label: 'HARMONi-3 全球 MRCT (月)', data: b.harmoniComparison.h3, backgroundColor: '#38bdf8', borderRadius: 4 },
+                { label: 'HARMONi-6 中國三期 (月)', data: b.harmoniComparison.h6, backgroundColor: '#10b981', borderRadius: 4 }
+              ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: '#94a3b8' }, grid: { color: '#1f293a' } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#1f293a' }, beginAtZero: true } }, plugins: { legend: { labels: { color: '#cbd5e1' } } } }
+          });
+          return;
+        }
+
+        const m = t.microstructure;
+        container.innerHTML = `
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            ${m.metrics.map(item => `<div class="panel p-4"><div class="text-[11px] font-mono text-term-muted">${item.label}</div><div class="text-lg sm:text-xl font-mono font-bold text-amber-400 mt-1 tabular">${item.value}</div><div class="text-[11px] text-term-muted mt-1">${item.sub}</div></div>`).join('')}
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="panel p-4 space-y-3">
+              <h3 class="text-sm font-semibold text-slate-100">SEC FTD 未交割股數峰值紀錄</h3>
+              <div class="relative h-60"><canvas id="ftdChart"></canvas></div>
+            </div>
+            <div class="panel p-4 space-y-3">
+              <h3 class="text-sm font-semibold text-slate-100">FTD T+35 結算推算與監管延期軸</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse font-mono tabular">
+                  <thead><tr class="border-b border-term-border text-[11px] text-term-muted"><th class="py-2 pr-2">結算日</th><th class="py-2 px-2">FTD 股數</th><th class="py-2 px-2">估算名目</th><th class="py-2 pl-2 text-amber-300">T+35</th></tr></thead>
+                  <tbody class="divide-y divide-term-border/60">
+                    ${m.ftdRecords.map(r => `<tr><td class="py-2 pr-2 text-slate-200">${r.date}</td><td class="py-2 px-2 ${r.qty >= 500000 ? 'text-rose-400 font-bold' : 'text-slate-300'}">${r.qty.toLocaleString()}</td><td class="py-2 px-2 text-term-muted">$${Math.round(r.qty * r.price).toLocaleString()}</td><td class="py-2 pl-2 text-amber-300">${r.t35}</td></tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+              <div class="space-y-2 pt-2 border-t border-term-border">
+                ${m.regulatoryDelays.map(r => `<div class="panel-subtle p-2.5 text-[11px] space-y-0.5"><div class="flex justify-between gap-2"><span class="font-semibold text-slate-100">${r.agency}</span><span class="font-mono text-amber-300 shrink-0">${r.deadline}</span></div><div class="text-term-muted">${r.ref} · ${r.impact}</div></div>`).join('')}
+              </div>
+            </div>
+          </div>
+          <div class="panel p-4 space-y-2.5">
+            <h3 class="text-sm font-semibold text-slate-100">歷史覆盤備忘</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${m.historicalNotes.map(n => `<div class="panel-subtle p-3 space-y-1"><div class="text-xs font-semibold text-sky-300">${n.title}</div><div class="text-[11px] text-term-muted leading-relaxed">${n.desc}</div></div>`).join('')}
+            </div>
+          </div>
+        `;
+        state.charts.ftd = new Chart(document.getElementById('ftdChart'), {
+          type: 'bar',
+          data: {
+            labels: m.ftdRecords.map(r => r.date),
+            datasets: [{ label: 'FTD 股數', data: m.ftdRecords.map(r => r.qty), backgroundColor: m.ftdRecords.map(r => r.qty >= 500000 ? '#f43f5e' : '#38bdf8'), borderRadius: 4 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: '#94a3b8' }, grid: { color: '#1f293a' } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#1f293a' } } }, plugins: { legend: { display: false } } }
+        });
+      }
+
+      function renderSubOptions(t, container) {
+        const records = parseOccRawRecords(t.optionsRaw, t.symbol);
+        const expiries = Array.from(new Set(records.map(r => r.expiry))).sort();
+        container.innerHTML = `
+          <div class="panel p-4 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-semibold text-slate-100">$${t.symbol} OCC 期權鏈 OI 分佈與 Max Pain 快照（唯讀）</h3>
+                <p class="text-[11px] text-term-muted mt-0.5">${t.optionsUpdated} · 由月度自動同步更新，網頁不設手動輸入</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <select id="optExpirySel" class="bg-term-panel2 border border-term-border rounded px-2.5 py-1 font-mono text-[11px] text-slate-100">
+                  ${expiries.length > 1 ? '<option value="ALL">全部到期日彙總</option>' : ''}
+                  ${expiries.map(e => `<option value="${e}">${e}</option>`).join('')}
+                </select>
+                <select id="optContractSel" class="bg-term-panel2 border border-term-border rounded px-2.5 py-1 font-mono text-[11px] text-slate-100">
+                  <option value="ALL">標準＋非標準</option>
+                  <option value="STD">僅標準 ($${t.symbol})</option>
+                  <option value="NONSTD">僅非標準 (如 ${t.symbol}1)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="optKpiGrid"></div>
+            <div class="relative h-64"><canvas id="optChart"></canvas></div>
+          </div>
+
+          <div class="panel p-4 space-y-3">
+            <h3 class="text-sm font-semibold text-slate-100">全鏈異常重倉自動掃描（Top 8 OI）</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse font-mono tabular">
+                <thead><tr class="border-b border-term-border text-[11px] text-term-muted"><th class="py-2 pr-2">合約代碼</th><th class="py-2 px-2">到期日</th><th class="py-2 px-2">行權價</th><th class="py-2 px-2">Call OI</th><th class="py-2 px-2">Put OI</th><th class="py-2 pl-2">自動判讀</th></tr></thead>
+                <tbody id="optWhaleBody" class="divide-y divide-term-border/60"></tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        const expSel = document.getElementById('optExpirySel');
+        const conSel = document.getElementById('optContractSel');
+        if (expiries.length > 0) expSel.value = expiries[0];
+
+        const draw = () => {
+          const res = analyzeOptions(records, expSel.value, conSel.value);
+          const grid = document.getElementById('optKpiGrid');
+          const whale = document.getElementById('optWhaleBody');
+          if (!res || res.empty) {
+            grid.innerHTML = '<div class="col-span-4 text-xs text-amber-300">目前篩選條件下無符合合約。</div>';
+            if (state.charts.opt) { state.charts.opt.destroy(); delete state.charts.opt; }
+            return;
+          }
+          grid.innerHTML = `
+            <div class="panel-subtle p-2.5"><div class="text-[10px] font-mono text-term-muted">MAX PAIN 最大痛點</div><div class="text-lg font-mono font-bold text-amber-400 tabular">$${res.maxPainStrike}</div></div>
+            <div class="panel-subtle p-2.5"><div class="text-[10px] font-mono text-term-muted">CALL WALL 主阻力</div><div class="text-lg font-mono font-bold text-emerald-400 tabular">$${res.callWall.strike} <span class="text-[10px] font-normal text-term-muted">(${res.callWall.callOi.toLocaleString()})</span></div></div>
+            <div class="panel-subtle p-2.5"><div class="text-[10px] font-mono text-term-muted">PUT FLOOR 主支撐</div><div class="text-lg font-mono font-bold text-rose-400 tabular">$${res.putFloor.strike} <span class="text-[10px] font-normal text-term-muted">(${res.putFloor.putOi.toLocaleString()})</span></div></div>
+            <div class="panel-subtle p-2.5"><div class="text-[10px] font-mono text-term-muted">PUT / CALL RATIO</div><div class="text-lg font-mono font-bold text-sky-400 tabular">${res.pcRatio}</div></div>
+          `;
+          whale.innerHTML = res.whales.map(w => `
+            <tr>
+              <td class="py-2 pr-2 ${w.isStd ? 'text-sky-300' : 'text-rose-400 font-bold'}">${w.product}</td>
+              <td class="py-2 px-2 text-slate-300">${w.expiry}</td>
+              <td class="py-2 px-2 text-amber-300">$${w.strike}</td>
+              <td class="py-2 px-2 text-emerald-400">${w.callOi.toLocaleString()}</td>
+              <td class="py-2 px-2 text-rose-400">${w.putOi.toLocaleString()}</td>
+              <td class="py-2 pl-2 font-sans">${!w.isStd ? '<span class="px-1.5 py-0.5 rounded badge-tier1 text-[10px]">非標準異常</span>' : (w.side === 'CALL' ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px]">Call 重倉</span>' : '<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 text-[10px]">Put 防線</span>')}</td>
+            </tr>
+          `).join('');
+          if (state.charts.opt) { state.charts.opt.destroy(); delete state.charts.opt; }
+          state.charts.opt = new Chart(document.getElementById('optChart'), {
+            type: 'bar',
+            data: {
+              labels: res.rows.map(r => '$' + r.strike),
+              datasets: [
+                { label: 'Call OI', data: res.rows.map(r => r.callOi), backgroundColor: '#10b981', borderRadius: 3 },
+                { label: 'Put OI', data: res.rows.map(r => r.putOi), backgroundColor: '#f43f5e', borderRadius: 3 }
+              ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: '#94a3b8' }, grid: { color: '#1f293a' } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#1f293a' } } }, plugins: { legend: { labels: { color: '#cbd5e1' } } } }
+          });
+        };
+        draw();
+        expSel.addEventListener('change', draw);
+        conSel.addEventListener('change', draw);
+      }
+
+      function renderSubFilings(t, container) {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="panel p-4 space-y-3 border-emerald-500/25">
+              <h3 class="text-sm font-semibold text-emerald-400">多頭核心催化（Bull Case）</h3>
+              <ul class="space-y-2 text-xs text-slate-200 leading-relaxed">
+                ${t.bullPoints.map(p => `<li class="panel-subtle p-2.5 flex gap-2"><span class="text-emerald-400 font-bold">+</span><span>${p}</span></li>`).join('')}
+              </ul>
+            </div>
+            <div class="panel p-4 space-y-3 border-rose-500/25">
+              <h3 class="text-sm font-semibold text-rose-400">空頭與審評員挑刺點（Bear Case / Red Flags）</h3>
+              <ul class="space-y-2 text-xs text-slate-200 leading-relaxed">
+                ${t.bearPoints.map(p => `<li class="panel-subtle p-2.5 flex gap-2"><span class="text-rose-400 font-bold">−</span><span>${p}</span></li>`).join('')}
+              </ul>
+            </div>
+          </div>
+
+          <div class="panel p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-slate-100">SEC EDGAR 最新官方申報紀錄（CIK ${t.cik}）</h3>
+              <a href="https://www.sec.gov/edgar/browse/?CIK=${t.cik}" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-sky-400 hover:underline">前往 SEC 官方主頁 ↗</a>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead><tr class="border-b border-term-border text-[11px] font-mono text-term-muted"><th class="py-2 pr-2">申報日期</th><th class="py-2 px-2">表單</th><th class="py-2 px-2">檔案名稱</th><th class="py-2 px-2">摘要說明</th><th class="py-2 pl-2 text-right">原文</th></tr></thead>
+                <tbody class="divide-y divide-term-border/60">
+                  ${(t.secFilings || []).map(f => `<tr><td class="py-2.5 pr-2 font-mono text-slate-200">${f.date}</td><td class="py-2.5 px-2 font-mono text-amber-300 font-semibold">${f.form}</td><td class="py-2.5 px-2 font-mono text-term-muted">${f.doc}</td><td class="py-2.5 px-2 text-slate-300">${f.note}</td><td class="py-2.5 pl-2 text-right font-mono"><a href="${f.url}" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">檢視 ↗</a></td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAudit() {
+        const m = research.meta;
+        document.getElementById('auditSummaryGrid').innerHTML = `
+          <div class="panel p-5 space-y-3">
+            <h2 class="text-sm font-semibold text-slate-100">自動更新與防幻覺閘門架構</h2>
+            <div class="space-y-2 text-xs text-slate-300">
+              <div class="panel-subtle p-3"><span class="font-mono text-sky-400">同步模式：</span>${m.syncMode}</div>
+              <div class="panel-subtle p-3"><span class="font-mono text-emerald-400">資料版本：</span>${m.version}（最後驗證：${m.lastUpdated}）</div>
+              <div class="panel-subtle p-3 leading-relaxed text-term-muted">
+                硬性守則：所有寫入 <code class="font-mono text-sky-300">data/research.json</code> 的事實數據必須來自白名單官方端點並通過原文逐字比對，已鎖定歷史覆盤（<code class="font-mono text-amber-300">locked: true</code>）禁止自動覆蓋。
+              </div>
+            </div>
+          </div>
+          <div class="panel p-5 space-y-3">
+            <h2 class="text-sm font-semibold text-slate-100">一級官方來源白名單狀態</h2>
+            <div class="space-y-2">
+              ${m.whitelistSources.map(s => `
+                <div class="panel-subtle p-2.5 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <div class="font-medium text-slate-100">${s.name}</div>
+                    <div class="text-[11px] font-mono text-term-muted">${s.domain} · ${s.scope}</div>
+                  </div>
+                  <span class="shrink-0 text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">${s.status}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        document.getElementById('auditLogList').innerHTML = (m.changelog || []).map(log => `
+          <div class="panel-subtle p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 font-mono">
+                <span class="text-sky-300 font-bold">${log.version}</span>
+                <span class="text-term-muted">${log.date}</span>
+              </div>
+              <div class="text-slate-200 leading-relaxed">${log.summary}</div>
+            </div>
+            <span class="shrink-0 font-mono text-[11px] text-emerald-300">已核實 ${log.verifiedCount} 項事實</span>
+          </div>
+        `).join('');
+      }
+
+      function renderApp() {
+        renderHeader();
+        ['overview', 'ticker', 'audit'].forEach(v => {
+          document.getElementById('view-' + v).classList.toggle('hidden', state.view !== v);
+        });
+        if (state.view === 'overview') renderOverview();
+        else if (state.view === 'ticker') renderTickerWorkspace();
+        else if (state.view === 'audit') renderAudit();
+        lucide.createIcons();
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.view = btn.dataset.nav;
+          document.getElementById('mobileNav').classList.add('hidden');
+          renderApp();
+        });
+      });
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        document.getElementById('mobileNav').classList.toggle('hidden');
+      });
+      document.querySelectorAll('.subtab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeSubtab = btn.dataset.subtab;
+          renderTickerWorkspace();
+        });
+      });
+      ['radarTickerFilter', 'radarStatusFilter', 'radarBasisFilter'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => renderRadarTable(false));
+      });
+      document.getElementById('jumpDecFilterBtn').addEventListener('click', () => {
+        document.getElementById('radarTickerFilter').value = 'ALL';
+        document.getElementById('radarStatusFilter').value = 'UPCOMING';
+        document.getElementById('radarBasisFilter').value = 'ALL';
+        renderRadarTable(true);
+      });
+
+      renderApp();
+    })();
+  </script>
+</body>
+</html>
