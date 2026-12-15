@@ -17,3 +17,5 @@ description: ALPHA DESK 一級官方數據白名單防幻覺、純唯讀前端�
 3. **鎖定欄位與既有月度同步保護**：
    - 修改 `scripts/monthly_sync_gatekeeper.py` 或 `data/research.json` 結構時，不得破壞既有鎖定欄位保護與相容性。
    - 總部巡檢與測試補齊一律透過獨立分支開 PR，**嚴禁直接寫入 `main`** 以免與既有的月度自動同步產生衝突。
+4. **Git SHA-256 倉庫格式鐵律**：
+   - 本倉使用 SHA-256 Git 物件格式；所有 `.github/workflows/*.yml` 必須使用原生 `git clone` 檢出，禁止使用不支援 SHA-256 PR 合併參照的 `actions/checkout@v4`。
