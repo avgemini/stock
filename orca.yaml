@@ -1,0 +1,7 @@
+version: 1
+project: "stock"
+worktree:
+  sharedDirectories:
+    - .venv
+    - .cache
+  namingPattern: "hq-{role}/{ticket_id}"
