@@ -1,0 +1,127 @@
+name: HQ Cross-Vendor QA (MiniMax-M4)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  minimax-cross-vendor-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run MiniMax-M4 Cross-Vendor PR Review
+        env:
+          MINIMAX_API_KEY: ${{ secrets.MINIMAX_API_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_FULL: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re, subprocess, sys, urllib.request
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY", "")
+          def write_summary(md: str) -> None:
+              if summary_path:
+                  with open(summary_path, "a", encoding="utf-8") as f:
+                      f.write(md + "\n")
+
+          key = os.environ.get("MINIMAX_API_KEY", "").strip()
+          if not key:
+              msg = "ℹ️ 尚未於本倉庫設定 `MINIMAX_API_KEY` Actions Secret，已安全略過 MiniMax-M4 自動異構審碼。"
+              print(msg)
+              write_summary(msg)
+              sys.exit(0)
+
+          base_sha = os.environ["BASE_SHA"]
+          head_SHA = os.environ["HEAD_SHA"]
+          proc = subprocess.run(
+              ["git", "diff", f"{base_sha}...{head_SHA}", "--", ".",
+               ":!*.png", ":!*.jpg", ":!*.jpeg", ":!*.gif", ":!*.webp", ":!*.pdf", ":!*.lock", ":!package-lock.json"],
+              capture_output=True, text=True, check=False,
+          )
+          diff_txt = (proc.stdout or "").strip()
+          if not diff_txt:
+              write_summary("✅ 本次 PR 無程式碼差異，略過審碼。")
+              sys.exit(0)
+          if len(diff_txt) > 60000:
+              diff_txt = diff_txt[:60000] + "\n\n... [TRUNCATED]"
+
+          rules_chunks = []
+          root = pathlib.Path(".")
+          if (root / "AGENTS.md").is_file():
+              rules_chunks.append("### AGENTS.md\n" + (root / "AGENTS.md").read_text(encoding="utf-8", errors="ignore")[:6000])
+          rules_dir = root / ".agents" / "rules"
+          if rules_dir.is_dir():
+              for p in sorted(rules_dir.glob("*.md")):
+                  rules_chunks.append(f"### {p}\n" + p.read_text(encoding="utf-8", errors="ignore")[:6000])
+          rules_txt = "\n\n".join(rules_chunks) or "（按通用資安、邊界條件與正確性標準審查）"
+
+          sys_prompt = (
+              "你是 AI 公司總部的獨立異構資安與品質終審官（Cross-Vendor QA Gatekeeper）。"
+              "請嚴格對照該倉庫的專屬規則與資安標準審查以下 PR Git Diff。"
+              "請以繁體中文精簡條列：(1) 倉庫專屬規則合規性；(2) 潛在 Bug、邊界條件或資安風險；(3) 具體修改建議。"
+              "最後一行必須輸出 `VERDICT: PASS` 或 `VERDICT: REJECT`。"
+          )
+          user_prompt = f"## 倉庫規則 ({os.environ['REPO_FULL']})\n{rules_txt}\n\n## PR Diff\n```diff\n{diff_txt}\n```"
+
+          review_body = ""
+          for host in ("https://api.minimax.io", "https://api.minimaxi.com"):
+              payload = {
+                  "model": "MiniMax-M4",
+                  "max_tokens": 3072,
+                  "reasoning_effort": "high",
+                  "messages": [
+                      {"role": "system", "content": sys_prompt},
+                      {"role": "user", "content": user_prompt},
+                  ],
+              }
+              req = urllib.request.Request(
+                  f"{host}/v1/chat/completions",
+                  data=json.dumps(payload).encode("utf-8"),
+                  headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+                  method="POST",
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=90) as resp:
+                      data = json.loads(resp.read().decode("utf-8"))
+                  choices = data.get("choices") or []
+                  if choices and (data.get("base_resp") or {}).get("status_code") in (None, 0):
+                      raw = (choices[0].get("message") or {}).get("content") or ""
+                      review_body = re.sub(r"<think>[\s\S]*?</think>\s*", "", raw).strip() or raw.strip()
+                      break
+              except Exception as exc:
+                  print(f"Warn ({host}): {type(exc).__name__}")
+
+          if not review_body:
+              msg = "⚠️ MiniMax API 暫時無法連線，未張貼審查留言（不阻斷 CI）。"
+              print(msg)
+              write_summary(msg)
+              sys.exit(0)
+
+          m = re.search(r"VERDICT\s*[:：]\s*(PASS|REJECT)\b", review_body, re.I)
+          verdict = m.group(1).upper() if m else "REVIEW_NEEDED"
+          badge = "✅ PASS" if verdict == "PASS" else "⚠️ 需留意 / 建議修正"
+          comment = (
+              f"## 🤖 AI 公司總部 · 跨廠牌異構質檢報告 (`MiniMax-M4`)\n\n"
+              f"- **終審結論**：**{badge}**\n"
+              f"- **審查基準**：`AGENTS.md` & `.agents/rules/*.md`\n\n---\n\n{review_body}\n"
+          )
+          out_file = pathlib.Path("/tmp/hq_minimax_review.md")
+          out_file.write_text(comment, encoding="utf-8")
+          write_summary(comment)
+
+          subprocess.run(
+              ["gh", "pr", "comment", os.environ["PR_NUMBER"], "--repo", os.environ["REPO_FULL"], "--body-file", str(out_file)],
+              check=False,
+          )
+          PY
