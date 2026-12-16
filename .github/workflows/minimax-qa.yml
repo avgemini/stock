@@ -47,6 +47,11 @@ jobs:
               ["gh", "pr", "diff", os.environ["PR_NUMBER"], "--repo", os.environ["REPO_FULL"]],
               capture_output=True, text=True, check=False,
           )
+          if proc.returncode != 0:
+              msg = f"⚠️ 無法取得 PR Diff (`gh pr diff` exit {proc.returncode})，略過本次自動審碼。"
+              print(msg)
+              write_summary(msg)
+              sys.exit(0)
           diff_txt = (proc.stdout or "").strip()
           if not diff_txt:
               write_summary("✅ 本次 PR 無程式碼差異，略過審碼。")
@@ -76,8 +81,8 @@ jobs:
           for host in ("https://api.minimax.io", "https://api.minimaxi.com"):
               payload = {
                   "model": "MiniMax-M4",
-                  "max_tokens": 3072,
-                  "reasoning_effort": "high",
+                  "max_tokens": 8192,
+                  "reasoning_effort": "low",
                   "messages": [
                       {"role": "system", "content": sys_prompt},
                       {"role": "user", "content": user_prompt},
